@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>本地配置生成器 · OpenClash / Mihomo CN</title>
+<style>
+:root{--text:#152e2b;--muted:#566d68;--green:#08684e;--accent:#0b7656;--border:#d9e4df;--subtle:#f5f8f6;--red:#b23825;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+button:hover{color:var(--accent)}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,pre:focus-visible{outline:3px solid #58b39b;outline-offset:4px}
+svg{display:block;flex:none}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+[hidden]{display:none!important}
+.wrap{width:min(820px,calc(100% - 64px));margin:auto}
+header{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:clamp(26px,6vh,68px) 2px 25px}
+.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:680;letter-spacing:-.55px;line-height:1.2}
+.brand .logo{height:35px;width:35px;border-radius:11px;background:var(--green);color:white;display:grid;place-items:center}
+.brand .divider{font-size:17px;color:#a0b1aa;font-weight:400}
+.brand .second{color:#435d56;font-weight:520}
+.help{font-size:14px;color:#425f56;min-height:40px}
+main{overflow:hidden;background:white;border-radius:24px;border:1px solid #dbe4df;box-shadow:0 20px 55px -25px #12372a25,0 3px 7px #14352104}
+.hero{position:relative;isolation:isolate;background:linear-gradient(110deg,#f1faf4,#e4f4ec 62%,#d9efe6);padding:40px 44px 43px;border-bottom:1px solid #d8e8df}
+.art{position:absolute;right:0;bottom:0;width:62%;height:100%;z-index:-1;pointer-events:none}
+h1,h2,h3,p{margin:0}
+h1{margin:15px 0 8px;font-size:clamp(31px,4.2vw,39px);line-height:1.23;letter-spacing:-1.25px;font-weight:710;color:#103d31}
+.hero p{font-size:15px;color:#3e6359}
+.offline{color:#0c664c;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;background:#d9efe4;border:1px solid #bfdfce;border-radius:100px;padding:3px 11px}
+.offline svg{width:16px;height:16px;stroke-width:2}
+.content{padding:32px 44px 35px}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;height:26px}
+label{font-size:16px;line-height:1.5;font-weight:630}
+.clear{font-size:13px;color:var(--muted);padding:8px 1px}
+.input{display:flex;align-items:center;padding:0 10px 0 17px;min-height:56px;background:#fff;border:1px solid #b9cbc3;border-radius:12px;gap:12px;box-shadow:0 2px 3px #0c3a2104 inset}
+.input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #d8f1e6}
+.input.error{border-color:var(--red);box-shadow:0 0 0 3px #fff1ec}
+.input>.icon{color:#527168;width:21px;height:21px}
+input{min-width:0;flex:1;width:100%;border:0;padding:13px 0;font-size:16px;background:transparent;border-radius:0;line-height:1.7}
+input::placeholder{color:#82938e;font-size:15px;opacity:1;letter-spacing:0}
+.input input:focus-visible{outline:none}
+input[type=password]:not(:placeholder-shown){letter-spacing:.08em}
+input::-ms-reveal{display:none}
+.small{width:35px;height:35px;border-radius:8px;color:#50695f;flex-shrink:0}
+.small:hover{background:#eff5f1}
+.paste{font-weight:580;color:var(--green);font-size:14px;padding:6px 12px;background:#eaf5ee;border-radius:8px;min-height:35px}
+.paste:hover{background:#ddf1e6}
+.paste .icon{width:16px;height:16px}
+.hint{min-height:22px;margin:9px 0 24px;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.hint[data-state="error"]{color:var(--red)}
+.hint[data-state="ok"]{color:var(--green);font-weight:530}
+.hint[data-state="warn"]{color:#8e5214}
+.summary{display:flex;gap:14px;align-items:center;padding:18px 20px;border:1px solid #e1e9e4;border-radius:13px;background:#f7f9f7}
+.file{color:var(--green);width:36px;height:43px}
+.file-info{min-width:0;flex:1}
+.filename{font:600 15px/1.6 var(--mono);letter-spacing:-.4px;overflow-wrap:anywhere}
+.stats{color:var(--muted);font-size:13px;margin-top:2px;display:flex;flex-wrap:wrap;column-gap:9px;align-items:center}
+.stats span+span:before{content:"";display:inline-block;vertical-align:middle;border-radius:100%;width:3px;height:3px;margin-right:9px;background:#92a99e}
+.preview{font-size:14px;line-height:1.5;color:var(--green);font-weight:550;min-height:40px;gap:3px}
+.preview .icon{width:16px}
+.download{margin-top:24px;font-size:17px;min-height:54px;width:100%;border-radius:12px;color:#fff;background:#096c50;box-shadow:0 2px 3px #15493713;font-weight:590;gap:10px}
+.download .icon{width:21px;height:21px;stroke-width:2}
+.download:hover{background:#07573f;color:white}
+.caution{margin-top:16px;display:flex;justify-content:center;align-items:flex-start;gap:6px;color:#62746e;font-size:13px;text-align:left}
+.caution .icon{width:15px;height:15px;margin-top:3px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px 25px;flex-wrap:wrap;font-size:13px;color:#62756d;padding:19px 4px 28px}
+footer .version{font:550 12px/1.7 var(--mono);color:#4a635a}
+dialog{border:1px solid var(--border);border-radius:20px;padding:0;color:var(--text);width:min(540px,calc(100vw - 32px));max-height:86vh;box-shadow:0 10px 45px #122d2733;overscroll-behavior:contain}
+dialog::backdrop{background:#0a282466;backdrop-filter:blur(3px)}
+dialog[open]{display:flex;flex-direction:column}
+.dialog-head{padding:20px 22px 14px 28px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dialog-head h2{font-size:20px;line-height:1.4}
+.dialog-body{overflow:auto;min-height:0;padding:0 28px 24px;font-size:14px;color:var(--muted);line-height:1.8}
+.dialog-body h3{font-size:15px;margin:17px 0 4px;color:var(--text)}
+.dialog-body h3:first-child{margin-top:0}
+#templateDialog{width:min(790px,calc(100vw - 32px))}
+#templateDialog p{font-size:14px;color:var(--muted);padding:0 28px 15px}
+pre{margin:0;overflow:auto;font:13px/1.7 var(--mono);text-align:left;background:#f4f8f5;border-top:1px solid var(--border);padding:17px 28px;tab-size:2}
+pre:focus-visible{outline-offset:-3px}
+noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
+@media(max-width:740px){
+ .wrap{width:min(100% - 32px,620px)}
+ .hero,.content{padding:28px}
+ .art{width:58%}
+ .hero p{font-size:14px;max-width:55%}
+ .brand{font-size:16px;gap:8px}
+ .brand .logo{width:32px;height:32px}
+ .summary{padding:15px;gap:10px}
+ .filename{font-size:14px}
+ .stats{font-size:12px;column-gap:5px}
+ .stats span+span:before{margin-right:5px}
+}
+@media(max-width:530px){
+ body{background:#f4f7f4}
+ header{padding:17px 1px 14px;gap:5px}
+ .wrap{width:calc(100% - 28px)}
+ .brand{font-size:15px;gap:6px}
+ .brand .logo{width:29px;height:29px;border-radius:9px}
+ .brand .logo svg{width:22px}
+ .help{gap:4px;font-size:13px}
+ .help .icon{width:16px}
+ main{border-radius:18px}
+ .hero{padding:23px 20px 30px;min-height:182px}
+ .art{width:74%;height:84%;right:-13%}
+ .offline{font-size:12px;padding:2px 9px}
+ h1{font-size:28px;margin:13px 0 7px;letter-spacing:-.75px}
+ .hero p{max-width:62%;font-size:13px;line-height:1.65}
+ .content{padding:23px 19px}
+ label{font-size:15px}
+ .field-head{margin-bottom:9px}
+ .input{gap:6px;padding:0 7px 0 11px;min-height:52px}
+ .input>.icon{width:18px}
+ input{padding:11px 0}
+ input::placeholder{font-size:14px}
+ .paste{padding:6px 10px;font-size:13px}
+ .paste .icon{display:none}
+ .hint{font-size:12px;margin:8px 0 18px}
+ .summary{padding:13px 12px;display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px}
+ .file{width:29px;height:36px;grid-row:1 / 3}
+ .file-info{display:contents}
+ .filename{font-size:13px}
+ .stats{grid-column:2 / 4;font-size:12px}
+ .preview{grid-column:3;grid-row:1;min-height:25px;font-size:12px;gap:0}
+ .preview .icon{width:14px}
+ .download{font-size:16px;min-height:50px;margin-top:17px}
+ .caution{font-size:12px;margin-top:13px}
+ footer{padding:15px 1px 25px;font-size:12px;gap:3px 9px}
+ footer .version{font-size:11px}
+ .dialog-head{padding:16px 14px 10px 19px}
+ .dialog-body{padding:0 19px 20px}
+ #templateDialog p{padding:0 19px 12px}
+ pre{padding:14px 19px}
+}
+@media(max-width:374px){
+ .brand .second,.brand .divider,.file{display:none}
+ .input>.icon{display:none}
+ .summary{grid-template-columns:0 1fr auto;column-gap:1px}
+ .filename{grid-column:2}
+ .stats{font-size:11px}
+ .filename{font-size:12px}
+ .hero p{max-width:70%}
+ .caution{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.3 2.7Q12 12.4 12 14m0 3h.01"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5c2.4 1.8 5.5 3 8 3.5v5.4c0 4-2.7 7.2-8 10.1-5.3-2.9-8-6.1-8-10.1V6c2.5-.5 5.6-1.7 8-3.5Z"/><path d="m8.6 11.7 2.2 2.2 4.8-5"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m10 13.8 4-4M8.5 10l-3.2 3.2a4.3 4.3 0 0 0 6.1 6.1l3.2-3.2M15.5 14l3.2-3.2a4.3 4.3 0 0 0-6.1-6.1L9.4 7.9"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="2.5" width="6" height="5" rx="1.5"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="hide" viewBox="0 0 24 24"><path d="M3 3l18 18M9.8 5.3 12 5c6.5 0 10 7 10 7s-1 2.1-3.1 4m-3.1 2.1A10 10 0 0 1 12 19C5.5 19 2 12 2 12s1.3-2.7 4-4.8m3.8 2.6a3.1 3.1 0 0 0 4.4 4.4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M3 24 14 6.5l4.1 6.4-2.7 4.2L14 14.9 8.3 24Z" fill="#fff"/><path d="M11.5 24 21 9.1 30 24h-5.2L21 17.6 17 24Z" fill="#a7e9c7"/></svg></span>
+      <span>OpenClash</span><span class="divider">/</span><span class="second">Mihomo CN</span>
+    </div>
+    <button class="help" id="helpButton" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#help"/></svg>使用说明</button>
+  </header>
+  <main>
+    <section class="hero">
+      <svg class="art" viewBox="0 0 500 210" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".27" stop-color="#fff" stop-opacity=".28"/><stop offset=".54" stop-color="#fff"/></linearGradient>
+          <mask id="mist"><path fill="url(#fade)" d="M0 0H500V210H0Z"/></mask>
+          <linearGradient id="ridge" x2=".35" y2="1"><stop stop-color="#8ccab9"/><stop offset="1" stop-color="#bdded0"/></linearGradient>
+          <linearGradient id="valley" x2=".7" y2=".8"><stop stop-color="#68b298"/><stop offset="1" stop-color="#39947e"/></linearGradient>
+          <linearGradient id="water" x2="0" y2="1"><stop stop-color="#e7f7e9"/><stop offset="1" stop-color="#93d0bd"/></linearGradient>
+          <linearGradient id="pines" x2="0" y2="1"><stop stop-color="#197561"/><stop offset="1" stop-color="#115b4a"/></linearGradient>
+          <g id="pine"><path d="M0 0-3.5 10-1.6 9-5.3 17-2.8 16-7.3 24-4.1 23-9.6 32-1.2 31-.8 37H.8l.4-6 8.4 1-5.5-9 3.2 1-4.5-8 2.5 1-3.7-8 1.9 1Z"/></g>
+        </defs>
+        <g mask="url(#mist)">
+          <circle cx="353" cy="94" r="34" fill="#ffda91"/>
+          <path fill="#fff" opacity=".8" d="M390 54q5-6 13-5 8-16 24-8 5 2 8 9 13-2 19 6h-69ZM132 83q4-7 16-7 11-17 25-4 9-2 16 6 11-1 15 5Z"/>
+          <path fill="#d0e9d9" d="M0 141 80 119 127 125 194 92 227 111 244 102 282 118 327 91 357 114 383 97 421 118 500 90V210H0Z"/>
+          <path fill="url(#ridge)" d="M0 165 110 147 149 124 190 140 252 108 274 114 326 139 357 119 380 117 424 84 435 86 457 72 500 94V210H0Z"/>
+          <path fill="#d8f1e7" d="M402 101 424 84 435 86 457 72 484 86 460 81 451 90 448 85 438 97 425 93Z"/>
+          <path fill="url(#valley)" opacity=".87" d="M0 188 64 150 106 154 133 142 180 153 228 125 256 132 296 148 322 154 358 142 388 141 442 112 470 108 500 88V210H0Z"/>
+          <path fill="url(#water)" d="M0 154H500V210H0Z"/>
+          <path fill="#fff7d7" opacity=".9" d="M321 155h55l-29 2 17 2h-28l13 2-30 3h-15l36-7Zm-3 12h26l-14 2h-24Zm-28 7h26l-27 3h-14Z"/>
+          <path d="M90 186h95m29-22h38m-31 9h44m58 8h31m-105 14h38m-10-36h10m96 4h36m-219 36h49m20-15h13" fill="none" stroke="#f4fff8" stroke-width="2" stroke-linecap="round" opacity=".84"/>
+          <path fill="#5ead91" d="M0 210V163L68 148 120 160 167 164 198 174 196 177 232 182 157 185 114 196 188 203 209 210Z"/>
+          <path fill="#3e9179" d="M500 118 449 134 426 145 390 149 366 155 413 159 436 171 402 177 362 189 328 210H500Z"/>
+          <g fill="#398d75">
+            <use href="#pine" transform="translate(138 141) scale(.68)"/><use href="#pine" transform="translate(150 135) scale(.94)"/><use href="#pine" transform="translate(164 147) scale(.72)"/><use href="#pine" transform="translate(177 155) scale(.54)"/>
+            <use href="#pine" transform="translate(397 133) scale(.65)"/><use href="#pine" transform="translate(409 124) scale(.85)"/><use href="#pine" transform="translate(421 121) scale(.82)"/><use href="#pine" transform="translate(438 112) scale(1.16)"/><use href="#pine" transform="translate(451 100) scale(1.3)"/>
+          </g>
+          <path fill="#207b65" d="M500 131 483 142 466 150 425 162 409 163 454 170 429 182 392 190 303 210H500Z"/>
+          <g fill="url(#pines)">
+            <use href="#pine" transform="translate(386 155) scale(1.24)"/><use href="#pine" transform="translate(400 163) scale(.96)"/><use href="#pine" transform="translate(416 137) scale(1.36)"/><use href="#pine" transform="translate(436 148) scale(1.2)"/>
+            <use href="#pine" transform="translate(460 103) scale(2.3)"/><use href="#pine" transform="translate(483 124) scale(1.68)"/><use href="#pine" transform="translate(501 74) scale(2.94)"/>
+            <use href="#pine" transform="translate(349 182) scale(.65)"/><use href="#pine" transform="translate(367 165) scale(1.1)"/>
+          </g>
+          <path d="M500 145 459 168 404 188 343 202 277 210H500Z" fill="#105c4a"/>
+          <path d="M100 126C171 131 214 79 206 60 200 43 173 54 190 72 210 95 243 83 284 48" stroke="#13755b" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="5 6"/>
+          <g stroke="#095842" stroke-linejoin="round" stroke-width="1.6">
+            <path d="m270 38 72-20-33 51-12-18-17 6 6-11Z" fill="#c6ebd9"/>
+            <path d="m270 38 72-20-56 28Z" fill="#fff"/>
+            <path d="m286 46 56-28-45 33-17 6Z" fill="#62b898"/>
+            <path d="m342 18-33 51-12-18Z" fill="#fff"/>
+            <path d="m280 57 13-9 4 3Z" fill="#125e49"/>
+          </g>
+        </g>
+      </svg>
+      <span class="offline"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>离线可用</span>
+      <h1>本地配置生成器</h1>
+      <p>粘贴订阅链接，生成可直接导入的 YAML 文件。</p>
+    </section>
+    <section class="content" aria-label="生成配置">
+      <noscript>请在本地浏览器中启用 JavaScript 后重新打开此文件。</noscript>
+      <div class="field-head">
+        <label for="subscription">订阅链接</label>
+        <button id="clear" class="clear" type="button" hidden>清空</button>
+      </div>
+      <div class="input" id="field">
+        <svg class="icon" aria-hidden="true"><use href="#link"/></svg>
+        <input id="subscription" type="password" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" dir="ltr" placeholder="粘贴你的订阅链接" aria-describedby="hint" required>
+        <button id="reveal" class="small" type="button" aria-label="显示链接" title="显示链接" hidden><svg class="icon" aria-hidden="true"><use id="eyeIcon" href="#eye"/></svg></button>
+        <button id="paste" class="paste" type="button"><svg class="icon" aria-hidden="true"><use href="#clip"/></svg>粘贴</button>
+      </div>
+      <p id="hint" class="hint" role="status" aria-live="polite">使用 Clash 或 Mihomo 订阅地址，建议选择 HTTPS 链接。</p>
+      <div class="summary">
+        <svg class="file" viewBox="0 0 36 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 2h14l11 11v25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#e0f2e7"/>
+          <path d="M21 2v8a3 3 0 0 0 3 3h8" fill="#fff"/><path d="m12 22-4 4 4 4m11-8 4 4-4 4m-4-10-3 12"/>
+        </svg>
+        <div class="file-info">
+          <p class="filename" id="filename">Clash-V3.2-local.yaml</p>
+          <div class="stats"><span>24 个策略组</span><span>20 个规则集</span><span>Fake-IP</span></div>
+        </div>
+        <button class="preview" id="preview" type="button" aria-haspopup="dialog">预览模板<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <button id="generate" class="download" type="button"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>生成并下载 YAML</button>
+      <p class="caution"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span>链接仅在本地处理。生成的文件含订阅凭据，请勿分享。</span></p>
+    </section>
+  </main>
+  <footer><span class="version">OpenClash-Mihomo-CN · V3.2</span><span>内置模板 · 无需联网生成</span></footer>
+</div>
+
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialog-head"><h2 id="helpTitle">使用说明</h2><button class="small dismiss" type="button" aria-label="关闭说明" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div class="dialog-body">
+    <h3>1. 复制订阅链接</h3>
+    <p>在服务商页面选择 Clash 或 Mihomo 格式，复制完整的 HTTP 或 HTTPS 订阅地址。一次粘贴一个地址。若“粘贴”按钮不可用，可在输入框里直接粘贴。</p>
+    <h3>2. 下载到本地</h3>
+    <p>点击“生成并下载 YAML”。工具只替换 V3.2 模板中 Airport 的订阅地址，不会访问链接或保存输入。请妥善保管生成的文件。</p>
+    <h3>3. 导入客户端</h3>
+    <p>在 OpenClash 的“配置管理”中上传并启用文件，也可以在支持 Mihomo 的客户端中导入本地配置。客户端启动后需要联网获取节点和规则。</p>
+    <h3>首次使用</h3>
+    <p>订阅需要能直连。“规则下载”默认跟随“手动切换”。如果节点不可用，请手动换线。部分地区组没有节点时会拒绝连接，可改选“节点选择”。</p>
+  </div>
+</dialog>
+<dialog id="templateDialog" aria-labelledby="previewTitle">
+  <div class="dialog-head"><h2 id="previewTitle">V3.2 模板预览</h2><button class="small dismiss" type="button" aria-label="关闭预览" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p>预览始终显示示例地址。下载时才写入你的订阅链接。</p>
+  <pre id="source" tabindex="0" aria-label="公开 YAML 模板"></pre>
+</dialog>
+<script>
+"use strict";
+
+// 内置的公开模板与 Clash-V3.2.yaml 一致，仅在下载时替换 Airport.url。
+const TEMPLATE = String.raw`# OpenClash-Mihomo-CN V3.2
+# https://github.com/wuay-8/OpenClash-Mihomo-CN
+# 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
+# 原生内核默认仅本机访问。OpenClash 可能重写监听地址和密钥，请核对插件设置。
+# 如需共享代理或 DNS，仅向受信网段开放所需端口。
+mixed-port: 7890
+allow-lan: false
+bind-address: '127.0.0.1'
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: 'off'
+external-controller: 127.0.0.1:9090
+# 控制接口默认仅本机可访问。请在本地添加 secret 并使用独立的随机密钥。
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+geo-auto-update: false
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports:
+        - 80
+        - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+        - 443
+        - 8443
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  skip-domain:
+    - +.push.apple.com
+
+dns:
+  enable: true
+  listen: 127.0.0.1:7874
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  use-system-hosts: false
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - +.local
+    - +.home.arpa
+    - localhost.ptlogin2.qq.com
+    - time.*.com
+    - time.*.gov
+    - time.*.edu.cn
+    - time.*.apple.com
+    - ntp.*.com
+    - '*.ntp.org.cn'
+    - +.pool.ntp.org
+    - stun.*.*
+    - stun.*.*.*
+    - +.stun.*.*
+    - +.stun.*.*.*
+    - '*.msftconnecttest.com'
+    - '*.msftncsi.com'
+    - +.srv.nintendo.net
+    - +.stun.playstation.net
+    - xbox.*.microsoft.com
+    - +.push.apple.com
+
+proxy-providers:
+  Airport:
+    type: http
+    url: https://example.com/YOUR_SUBSCRIPTION_URL
+    path: ./proxy_providers/Airport.yaml
+    interval: 21600
+    proxy: DIRECT
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+
+proxy-groups:
+  - name: 节点选择
+    type: select
+    proxies:
+      - 手动切换
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+      - 韩国
+      - 其他地区
+      - DIRECT
+  # 订阅或地区列表为空时拒绝连接，避免落到 COMPATIBLE 直连。可手动切换到其他组。
+  - name: 手动切换
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+  # 没有已保存的选择时，规则下载使用订阅过滤后的首个节点，不检测连通性。
+  # 若需优先香港，可在面板中将“规则下载”切到香港。保存过的选择会被恢复。
+  - name: 规则下载
+    type: select
+    proxies:
+      - 手动切换
+      - 香港
+      - 日本
+      - 新加坡
+      - 节点选择
+      - DIRECT
+  - name: 香港
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 日本
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 美国
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 新加坡
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 台湾
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 韩国
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 其他地区
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    exclude-filter: (?i)香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+  - name: 国际流量
+    type: select
+    proxies:
+      - 节点选择
+      - 手动切换
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+      - 韩国
+      - 其他地区
+  - name: 国内流量
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+  - name: 广告拦截
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+  - name: AI服务
+    type: select
+    proxies:
+      - 美国
+      - 新加坡
+      - 日本
+      - 节点选择
+      - 手动切换
+  - name: YouTube
+    type: select
+    proxies:
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+  - name: 国外媒体
+    type: select
+    proxies:
+      - 节点选择
+      - 手动切换
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+      - 韩国
+      - 其他地区
+      - DIRECT
+  - name: Telegram
+    type: select
+    proxies:
+      - 新加坡
+      - 香港
+      - 日本
+      - 美国
+      - 节点选择
+  - name: Google
+    type: select
+    proxies:
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+  - name: Google FCM
+    type: select
+    proxies:
+      - 节点选择
+      - DIRECT
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+  - name: Microsoft
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+  - name: Apple
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+  - name: PayPal
+    type: select
+    proxies:
+      - 美国
+      - 节点选择
+      - 香港
+      - 新加坡
+      - DIRECT
+  - name: Steam
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - 香港
+      - 日本
+      - 新加坡
+      - 美国
+  - name: WeChat
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+
+rule-providers:
+  AdBlock:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/AdBlock.yaml
+    path: ./rule_providers/adblock.yaml
+    interval: 86400
+    proxy: 规则下载
+  AI:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
+    path: ./rule_providers/openai.yaml
+    interval: 86400
+    proxy: 规则下载
+  YouTube:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml
+    path: ./rule_providers/youtube.yaml
+    interval: 86400
+    proxy: 规则下载
+  Netflix:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix_Classical.yaml
+    path: ./rule_providers/netflix_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  Spotify:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Spotify/Spotify.yaml
+    path: ./rule_providers/spotify.yaml
+    interval: 86400
+    proxy: 规则下载
+  Telegram:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml
+    path: ./rule_providers/telegram.yaml
+    interval: 86400
+    proxy: 规则下载
+  Google:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml
+    path: ./rule_providers/google.yaml
+    interval: 86400
+    proxy: 规则下载
+  GoogleFCM:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Google%20FCM.yaml
+    path: ./rule_providers/google_fcm.yaml
+    interval: 86400
+    proxy: 规则下载
+  Microsoft:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Microsoft/Microsoft.yaml
+    path: ./rule_providers/microsoft.yaml
+    interval: 86400
+    proxy: 规则下载
+  Apple:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple_Classical.yaml
+    path: ./rule_providers/apple_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  Bilibili:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBili/BiliBili.yaml
+    path: ./rule_providers/bilibili.yaml
+    interval: 86400
+    proxy: 规则下载
+  Bahamut:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Bahamut/Bahamut.yaml
+    path: ./rule_providers/bahamut.yaml
+    interval: 86400
+    proxy: 规则下载
+  TikTok:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml
+    path: ./rule_providers/tiktok.yaml
+    interval: 86400
+    proxy: 规则下载
+  Disney:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/Disney%20Plus.yaml
+    path: ./rule_providers/disney.yaml
+    interval: 86400
+    proxy: 规则下载
+  Max:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/Max.yaml
+    path: ./rule_providers/max.yaml
+    interval: 86400
+    proxy: 规则下载
+  PayPal:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/PayPal.yaml
+    path: ./rule_providers/paypal.yaml
+    interval: 86400
+    proxy: 规则下载
+  Steam:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Steam.yaml
+    path: ./rule_providers/steam.yaml
+    interval: 86400
+    proxy: 规则下载
+  CN:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/China/China_Classical.yaml
+    path: ./rule_providers/china_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  CN_IP:
+    type: http
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ChinaIPs/ChinaIPs_IP.yaml
+    path: ./rule_providers/china_ips.yaml
+    interval: 86400
+    proxy: 规则下载
+  Proxy:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Proxy/Proxy_Classical.yaml
+    path: ./rule_providers/proxy_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  # respect-rules 开启时，让这两个 DoH 主机在规则集尚未加载时也能匹配直连。
+  - DOMAIN,dns.alidns.com,DIRECT
+  - DOMAIN,doh.pub,DIRECT
+  - RULE-SET,AdBlock,广告拦截,no-resolve
+  - DOMAIN-SUFFIX,claude.ai,AI服务
+  - DOMAIN-SUFFIX,anthropic.com,AI服务
+  - DOMAIN-SUFFIX,perplexity.ai,AI服务
+  - DOMAIN,gemini.google.com,AI服务
+  - DOMAIN,aistudio.google.com,AI服务
+  - DOMAIN,generativelanguage.googleapis.com,AI服务
+  # 业务规则先按域名或已有 IP 匹配，避免刚开始分流就为每个域名查 IP。
+  # 上游 OpenAI 还含 stripe.com、sentry.io 等共享域名。需要例外时，在 AI 规则之前添加。
+  - RULE-SET,AI,AI服务,no-resolve
+  - RULE-SET,YouTube,YouTube,no-resolve
+  - RULE-SET,Netflix,国外媒体,no-resolve
+  - RULE-SET,Disney,国外媒体
+  - RULE-SET,Max,国外媒体
+  - RULE-SET,Spotify,国外媒体,no-resolve
+  - RULE-SET,Bahamut,国外媒体
+  - RULE-SET,Bilibili,国内流量,no-resolve
+  - RULE-SET,Telegram,Telegram,no-resolve
+  - RULE-SET,GoogleFCM,Google FCM,no-resolve
+  - RULE-SET,Google,Google,no-resolve
+  - RULE-SET,Microsoft,Microsoft
+  - RULE-SET,Apple,Apple,no-resolve
+  - RULE-SET,PayPal,PayPal
+  - RULE-SET,Steam,Steam,no-resolve
+  - RULE-SET,TikTok,国际流量
+  - DOMAIN-SUFFIX,wechat.com,WeChat
+  - DOMAIN-SUFFIX,weixin.qq.com,WeChat
+  # 先按国内规则或已有的国内 IP 分流。已知海外域名随后匹配，不触发 DNS 查询。
+  - RULE-SET,CN,国内流量,no-resolve
+  - RULE-SET,CN_IP,国内流量,no-resolve
+  - RULE-SET,Proxy,国际流量,no-resolve
+  # 未命中的域名才在此处查询 IP。两次引用共用同一个规则文件。
+  - RULE-SET,CN_IP,国内流量
+  - MATCH,国际流量
+`;
+const PLACEHOLDER = "https://example.com/YOUR_SUBSCRIPTION_URL";
+
+function subscriptionURL(raw) {
+  const value = raw.trim();
+  if (!value) throw new Error("请先粘贴订阅链接。");
+  if (value === PLACEHOLDER) throw new Error("这是模板示例地址，请换成自己的订阅链接。");
+  if (/\s|[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/u.test(value))
+    throw new Error("请只粘贴一条完整的订阅链接，链接中不能包含空格或换行。");
+  if (!/^https?:\/\/[^/?#\\]/i.test(value) || /[\\<>"]/.test(value))
+    throw new Error("请输入以 https:// 或 http:// 开头的完整订阅地址。");
+  try {
+    const url = new URL(value);
+    if (!url.hostname || url.hostname === "." || url.hostname.startsWith("."))
+      throw new Error();
+  } catch {
+    throw new Error("链接格式有误，请检查域名和端口是否完整。");
+  }
+  // Keep the original query, percent encoding and signature exactly as entered.
+  return value;
+}
+
+function buildYaml(raw) {
+  const value = subscriptionURL(raw);
+  const marker = "    url: " + PLACEHOLDER + "\n";
+  const lines = TEMPLATE.split(marker);
+  if (lines.length !== 2 || !/\nproxy-providers:\n  Airport:\n    type: http\n$/.test(lines[0]))
+    throw new Error("内置模板缺少唯一的订阅地址，请重新下载生成器。");
+  // YAML single-quoted scalars escape a single quote by doubling it.
+  // Concatenation also preserves dollar signs in signed URLs.
+  return lines[0] + "    url: '" + value.replace(/'/g, "''") + "'\n" + lines[1];
+}
+
+const byId = id => document.getElementById(id);
+const input = byId("subscription");
+const hint = byId("hint");
+const initialHint = hint.textContent;
+let revision = 0;
+
+function setHint(message = initialHint, state = "") {
+  hint.textContent = message;
+  hint.dataset.state = state;
+  input.setAttribute("aria-invalid", String(state === "error"));
+  byId("field").classList.toggle("error", state === "error");
+}
+
+function mask(hidden) {
+  input.type = hidden ? "password" : "text";
+  const label = hidden ? "显示链接" : "隐藏链接";
+  byId("reveal").setAttribute("aria-label", label);
+  byId("reveal").title = label;
+  byId("eyeIcon").setAttribute("href", hidden ? "#eye" : "#hide");
+}
+
+function changed() {
+  revision++;
+  byId("clear").hidden = byId("reveal").hidden = !input.value;
+  if (!input.value) mask(true);
+  if (/^http:\/\//i.test(input.value.trim())) {
+    setHint("HTTP 订阅未加密。如果服务商提供 HTTPS 地址，建议优先使用。", "warn");
+  } else {
+    setHint();
+  }
+}
+
+function clearLink() {
+  input.value = "";
+  changed();
+}
+
+function acceptPaste(text) {
+  // Validate before a single-line input can silently remove embedded line breaks.
+  const value = text.trim();
+  if (!value || /[\r\n\u2028\u2029]/.test(value)) {
+    clearLink();
+    setHint(value ? "检测到多行内容，请一次只粘贴一条链接。" : "剪贴板没有可用的订阅链接。", "error");
+    input.focus();
+    return;
+  }
+  mask(true);
+  input.value = value;
+  changed();
+  try { subscriptionURL(value); }
+  catch (err) { setHint(err.message, "error"); }
+  input.focus();
+}
+
+function generate() {
+  let yaml;
+  try { yaml = buildYaml(input.value); }
+  catch (err) {
+    setHint(err.message, "error");
+    input.focus();
+    return;
+  }
+  let objectURL;
+  const anchor = document.createElement("a");
+  try {
+    const blob = new Blob([yaml], {type: "application/yaml;charset=utf-8"});
+    objectURL = URL.createObjectURL(blob);
+    anchor.href = objectURL;
+    anchor.download = byId("filename").textContent;
+    anchor.hidden = true;
+    document.body.appendChild(anchor);
+    anchor.click();
+    clearLink();
+    setHint("已发起下载，订阅链接已从输入框清除。", "ok");
+  } catch {
+    setHint("无法启动下载，请用支持本地文件下载的浏览器打开生成器。", "warn");
+  } finally {
+    anchor.remove();
+    if (objectURL) setTimeout(() => URL.revokeObjectURL(objectURL), 15000);
+  }
+}
+
+input.addEventListener("input", changed);
+input.addEventListener("paste", e => {
+  if (e.clipboardData) {
+    e.preventDefault();
+    acceptPaste(e.clipboardData.getData("text/plain"));
+  }
+});
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.isComposing && !e.repeat) {
+    e.preventDefault();
+    generate();
+  }
+});
+byId("paste").addEventListener("click", async () => {
+  const current = ++revision;
+  try {
+    const text = await navigator.clipboard.readText();
+    if (current === revision) acceptPaste(text);
+  } catch {
+    if (current !== revision) return;
+    setHint("浏览器未开放剪贴板权限。请在输入框中按 ⌘V、Ctrl+V 或长按粘贴。", "warn");
+    input.focus();
+  }
+});
+byId("reveal").addEventListener("click", () => mask(input.type !== "password"));
+byId("clear").addEventListener("click", () => { clearLink(); input.focus(); });
+byId("generate").addEventListener("click", generate);
+byId("helpButton").addEventListener("click", () => byId("helpDialog").showModal());
+byId("preview").addEventListener("click", () => {
+  byId("source").textContent = TEMPLATE;
+  byId("templateDialog").showModal();
+  byId("source").scrollTop = 0;
+});
+document.querySelectorAll(".dismiss").forEach(button => {
+  button.addEventListener("click", () => button.closest("dialog").close());
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) mask(true); });
+window.addEventListener("pagehide", clearLink);
+window.addEventListener("pageshow", clearLink);
+</script>
+</body>
+</html>

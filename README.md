@@ -2,6 +2,21 @@
 
 面向中国大陆网络环境的 OpenClash / Mihomo 配置模板。**当前版本为 V3.2**，使用手动选节点、Fake-IP DNS 和 20 个远程 YAML 规则集。
 
+## 本地配置生成器
+
+[**下载单文件生成器 generator.html**](./generator.html) · 内置 V3.2 模板，下载后可离线使用，无需安装或启动服务器。
+
+1. 点击上方链接，在 GitHub 文件页右上角点击 **Download raw file**（向下箭头）。请确认保存的文件名为 `generator.html`。
+2. 用浏览器打开下载的 HTML，粘贴一条完整的 Clash / Mihomo 订阅链接，点击 **生成并下载 YAML**。如果浏览器限制读取剪贴板，可在输入框中直接按 `⌘V`、`Ctrl+V` 或长按粘贴。
+3. 将生成的 `Clash-V3.2-local.yaml` 作为本地配置导入客户端。具体步骤见下方「导入配置」。
+
+生成器仅在本地替换 `proxy-providers → Airport → url`，其余设置保持不变。链接默认隐藏，预览只展示公开模板。发起下载后，输入框会清空。页面不上传或持久化保存链接，也不会请求订阅进行验证。客户端启用配置后才需要联网获取节点和规则。
+
+> [!WARNING]
+> **下载的 YAML 含有明文订阅凭据，请勿公开分享、截图或提交到仓库。** 可以分享未修改的 `generator.html`。本地 HTML 不会自动更新，升级模板时请重新下载对应版本的生成器。
+
+## 手动配置与模板下载
+
 | 使用方式 | 配置文件 | 下载地址 |
 | --- | --- | --- |
 | 跟随仓库后续更新 | [Clash.yaml](./Clash.yaml) | [固定入口 Raw](https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash.yaml) |
@@ -13,12 +28,17 @@
 > 公开模板不含节点。请在本地将 `proxy-providers → Airport → url` 中的 `https://example.com/YOUR_SUBSCRIPTION_URL` 完整替换为自己的 Clash / Mihomo 订阅地址。
 > 请勿把真实订阅、Token、UUID、密码或私钥提交到公开仓库。
 
-## 快速开始
+## 导入配置
 
-1. 下载上表中的 YAML，在本地副本中填写订阅地址。订阅通过 `DIRECT` 获取，首次启动前请确认它可以直连。
-2. **OpenClash** 用户可将修改后的文件上传到「配置管理」，选择该配置并启用。**原生 Mihomo** 用户可用 `mihomo -t -f Clash-V3.2.yaml` 检查文件，再用 `mihomo -f Clash-V3.2.yaml` 启动。使用其他文件名时相应替换。
-3. 打开面板，在「手动切换」中选择可用节点，确认「规则下载」的实际选择。检查 20 个规则集是否加载成功。
-4. 检查「AI服务」「PayPal」「Telegram」的默认地区。没有对应节点时，改选「节点选择」或其他可用地区。
+使用生成器时，直接导入 `Clash-V3.2-local.yaml` 即可。手动编辑模板的用户请换用自己保存的文件名。订阅通过 `DIRECT` 获取，首次启动前请确认订阅地址可以直连。
+
+- **OpenClash**　将本地 YAML 上传至「配置管理」，选择并启用。
+- **原生 Mihomo**　在配置文件所在目录运行 `mihomo -t -f Clash-V3.2-local.yaml` 检查文件，再用 `mihomo -f Clash-V3.2-local.yaml` 启动。
+
+首次启用后，请在面板中完成以下检查。
+
+1. 打开「手动切换」选择可用节点，确认「规则下载」的实际选择。检查 20 个规则集是否加载成功。
+2. 检查「AI服务」「PayPal」「Telegram」的默认地区。没有对应节点时，改选「节点选择」或其他可用地区。
 
 使用固定入口自动更新时，请通过本地覆写或转换流程填入订阅。直接更新公开模板会覆盖手工填写的地址。若当前网络无法访问 GitHub Raw，可先在能访问的设备上下载模板再导入。
 
