@@ -5,159 +5,264 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>本地配置生成器 · OpenClash / Mihomo CN</title>
 <style>
-:root{--text:#152e2b;--muted:#566d68;--green:#08684e;--accent:#0b7656;--border:#d9e4df;--subtle:#f5f8f6;--red:#b23825;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6f3;color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit}
-button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
-button:hover{color:var(--accent)}
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--soft:#f5f8f7;--txt:#142f2a;--secondary:#47625b;--muted:#5b716b;--edge:#dce6e1;--line:#bfcec7;--accent:#087154;--bright:#0b8966;--tint:#eaf8f1;--pill:#cef0df;--danger:#be3b2b;--warning:#965605;--focus:#7ccfb1;--shadow:0 20px 60px -32px #17493438,0 2px 4px #12241d05;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1919;--card:#182927;--soft:#1e3331;--txt:#ecf7f2;--secondary:#c6dad3;--muted:#a2bcb5;--edge:#324b46;--line:#49605c;--accent:#7be0b9;--bright:#61cfa3;--tint:#1d3e34;--pill:#285642;--danger:#ff9d95;--warning:#ffd583;--shadow:0 22px 60px -30px #020d0b80}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0;white-space:nowrap}
+button,summary,select{touch-action:manipulation}
+button:hover,summary:hover{color:var(--accent)}
 button:active{transform:translateY(1px)}
-button:focus-visible,input:focus-visible,pre:focus-visible{outline:3px solid #58b39b;outline-offset:4px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
 svg{display:block;flex:none}
 .icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
 [hidden]{display:none!important}
-.wrap{width:min(820px,calc(100% - 64px));margin:auto}
-header{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:clamp(26px,6vh,68px) 2px 25px}
-.brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:680;letter-spacing:-.55px;line-height:1.2}
-.brand .logo{height:35px;width:35px;border-radius:11px;background:var(--green);color:white;display:grid;place-items:center}
-.brand .divider{font-size:17px;color:#a0b1aa;font-weight:400}
-.brand .second{color:#435d56;font-weight:520}
-.help{font-size:14px;color:#425f56;min-height:40px}
-main{overflow:hidden;background:white;border-radius:24px;border:1px solid #dbe4df;box-shadow:0 20px 55px -25px #12372a25,0 3px 7px #14352104}
-.hero{position:relative;isolation:isolate;background:linear-gradient(110deg,#f1faf4,#e4f4ec 62%,#d9efe6);padding:40px 44px 43px;border-bottom:1px solid #d8e8df}
-.art{position:absolute;right:0;bottom:0;width:62%;height:100%;z-index:-1;pointer-events:none}
-h1,h2,h3,p{margin:0}
-h1{margin:15px 0 8px;font-size:clamp(31px,4.2vw,39px);line-height:1.23;letter-spacing:-1.25px;font-weight:710;color:#103d31}
-.hero p{font-size:15px;color:#3e6359}
-.offline{color:#0c664c;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;background:#d9efe4;border:1px solid #bfdfce;border-radius:100px;padding:3px 11px}
-.offline svg{width:16px;height:16px;stroke-width:2}
-.content{padding:32px 44px 35px}
-.field-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;height:26px}
-label{font-size:16px;line-height:1.5;font-weight:630}
-.clear{font-size:13px;color:var(--muted);padding:8px 1px}
-.input{display:flex;align-items:center;padding:0 10px 0 17px;min-height:56px;background:#fff;border:1px solid #b9cbc3;border-radius:12px;gap:12px;box-shadow:0 2px 3px #0c3a2104 inset}
-.input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #d8f1e6}
-.input.error{border-color:var(--red);box-shadow:0 0 0 3px #fff1ec}
-.input>.icon{color:#527168;width:21px;height:21px}
-input{min-width:0;flex:1;width:100%;border:0;padding:13px 0;font-size:16px;background:transparent;border-radius:0;line-height:1.7}
-input::placeholder{color:#82938e;font-size:15px;opacity:1;letter-spacing:0}
+h1,h2,h3,p,dl,dd,pre{margin:0}
+.wrap{width:min(1010px,calc(100% - 64px));margin:auto}
+header,.tools,.brand,.field-head,.result-head,.paper,.privacy,footer,.dialog-head,.tip{display:flex;align-items:center}
+header,.field-head,.result-head,footer,.dialog-head,.tip{justify-content:space-between}
+header{padding:clamp(20px,5vh,58px) 2px 23px}
+.brand{gap:11px;font-size:18px;font-weight:690;letter-spacing:-.5px;line-height:1.2}
+.logo{height:36px;width:36px;border-radius:11px;background:#096c53;display:grid;place-items:center}
+.divider{color:var(--line);font-weight:500}
+.second{color:var(--secondary);font-weight:510}
+.tools{gap:12px;color:var(--secondary);font-size:14px}
+#theme,.small,.dismiss{width:36px;height:36px;border-radius:50%;flex:none;color:var(--secondary)}
+#theme:hover,.small:hover,.dismiss:hover{background:var(--tint);color:var(--accent)}
+#helpButton{min-height:38px;padding-right:2px}
+.tools:after{content:"";width:1px;background:var(--edge);height:17px;order:1}
+#helpButton{order:2}
+main{background:var(--card);border-radius:24px;border:1px solid var(--edge);overflow:hidden;box-shadow:var(--shadow)}
+.hero{position:relative;isolation:isolate;background:linear-gradient(110deg,#effaf4,#e0f4eb 60%,#d5f0e8);padding:32px 42px 36px;border-bottom:1px solid var(--edge)}
+.art{position:absolute;right:0;bottom:0;height:100%;width:63%;z-index:-1;transform-origin:right bottom;transform:scaleX(1.22)}
+.offline{font-size:13px;font-weight:580;color:var(--accent);display:flex;align-items:center;gap:6px}
+.offline .icon{width:16px;height:16px;stroke-width:2}
+h1{margin:9px 0 7px;font-size:clamp(32px,3.5vw,40px);line-height:1.28;letter-spacing:-1.3px;font-weight:740;color:#0f402f}
+.hero p{color:#42685d}
+[data-theme=dark] .hero{background:linear-gradient(112deg,#1c3531,#22473e 58%,#3f766b)}
+[data-theme=dark] h1{color:var(--txt)}
+[data-theme=dark] .hero p{color:var(--secondary)}
+[data-theme=dark] .art{filter:brightness(.79) saturate(.89)}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;align-items:start;gap:40px;padding:36px 40px 40px}
+.form,.result{min-width:0}
+.field-head{height:26px;margin:1px 0 12px}
+h2,.field-head label{font-weight:640;font-size:17px;line-height:1.5}
+.clear,#reset{color:var(--accent);font-size:13px;min-height:32px}
+.input{display:flex;align-items:center;padding:0 10px 0 15px;min-height:54px;border:1px solid var(--line);border-radius:12px;gap:9px;box-shadow:0 2px 3px #0c3a2104 inset}
+.input:focus-within{border-color:var(--bright);box-shadow:0 0 0 3px var(--tint)}
+.input.error{border-color:var(--danger)}
+.input>.icon{color:var(--muted);width:20px;height:20px}
+input{min-width:0;flex:1;border:0;padding:12px 0;font-size:16px;background:transparent;line-height:1.7}
+input::placeholder{color:var(--muted);font-size:14px;opacity:.85}
 .input input:focus-visible{outline:none}
 input[type=password]:not(:placeholder-shown){letter-spacing:.08em}
 input::-ms-reveal{display:none}
-.small{width:35px;height:35px;border-radius:8px;color:#50695f;flex-shrink:0}
-.small:hover{background:#eff5f1}
-.paste{font-weight:580;color:var(--green);font-size:14px;padding:6px 12px;background:#eaf5ee;border-radius:8px;min-height:35px}
-.paste:hover{background:#ddf1e6}
+.paste{font-weight:580;color:var(--accent);font-size:14px;padding:6px 12px;background:var(--tint);border-radius:8px;min-height:35px}
+.paste:hover{background:var(--pill)}
 .paste .icon{width:16px;height:16px}
-.hint{min-height:22px;margin:9px 0 24px;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
-.hint[data-state="error"]{color:var(--red)}
-.hint[data-state="ok"]{color:var(--green);font-weight:530}
-.hint[data-state="warn"]{color:#8e5214}
-.summary{display:flex;gap:14px;align-items:center;padding:18px 20px;border:1px solid #e1e9e4;border-radius:13px;background:#f7f9f7}
-.file{color:var(--green);width:36px;height:43px}
-.file-info{min-width:0;flex:1}
-.filename{font:600 15px/1.6 var(--mono);letter-spacing:-.4px;overflow-wrap:anywhere}
-.stats{color:var(--muted);font-size:13px;margin-top:2px;display:flex;flex-wrap:wrap;column-gap:9px;align-items:center}
-.stats span+span:before{content:"";display:inline-block;vertical-align:middle;border-radius:100%;width:3px;height:3px;margin-right:9px;background:#92a99e}
-.preview{font-size:14px;line-height:1.5;color:var(--green);font-weight:550;min-height:40px;gap:3px}
-.preview .icon{width:16px}
-.download{margin-top:24px;font-size:17px;min-height:54px;width:100%;border-radius:12px;color:#fff;background:#096c50;box-shadow:0 2px 3px #15493713;font-weight:590;gap:10px}
-.download .icon{width:21px;height:21px;stroke-width:2}
-.download:hover{background:#07573f;color:white}
-.caution{margin-top:16px;display:flex;justify-content:center;align-items:flex-start;gap:6px;color:#62746e;font-size:13px;text-align:left}
-.caution .icon{width:15px;height:15px;margin-top:3px}
-footer{display:flex;justify-content:space-between;align-items:center;gap:8px 25px;flex-wrap:wrap;font-size:13px;color:#62756d;padding:19px 4px 28px}
-footer .version{font:550 12px/1.7 var(--mono);color:#4a635a}
-dialog{border:1px solid var(--border);border-radius:20px;padding:0;color:var(--text);width:min(540px,calc(100vw - 32px));max-height:86vh;box-shadow:0 10px 45px #122d2733;overscroll-behavior:contain}
-dialog::backdrop{background:#0a282466;backdrop-filter:blur(3px)}
+.hint{min-height:21px;margin:9px 0 25px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.hint[data-state=error]{color:var(--danger)}
+.hint[data-state=ok],.accent{color:var(--accent);font-weight:560}
+.hint[data-state=warn]{color:var(--warning)}
+.editions,#fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.editions{margin:12px 0 24px}
+.editions button{position:relative;display:block;white-space:normal;text-align:left;border:1px solid var(--edge);border-radius:13px;padding:15px 16px 14px}
+.editions button:hover{border-color:var(--bright)}
+.editions button[aria-pressed=true]{background:var(--tint);border-color:var(--bright);box-shadow:0 0 0 .5px var(--bright) inset;color:var(--accent)}
+.editions span{display:flex;align-items:center;gap:9px;font:650 18px/1.4 -apple-system,BlinkMacSystemFont,sans-serif}
+.editions em{font:550 11px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;background:var(--pill);padding:1px 7px;color:var(--accent);border-radius:5px}
+.editions small{display:block;font-size:13px;margin-top:6px;color:var(--secondary)}
+.check{position:absolute;right:15px;top:17px;width:18px;height:18px;border:1.5px solid var(--line);border-radius:50%;color:transparent}
+[aria-pressed=true] .check{background:var(--accent);border-color:var(--accent);color:var(--card)}
+details{border-top:1px solid var(--edge)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;font-weight:610;font-size:15px;padding:21px 0 8px}
+summary::-webkit-details-marker{display:none}
+#modCount{margin-left:auto;font-size:13px;font-weight:450}
+#modCount:not(.accent){color:var(--muted)}
+.arrow{width:16px;color:var(--secondary)}
+[open] .arrow{transform:rotate(180deg)}
+#fields{margin-top:12px;gap:15px 16px}
+#fields label{display:flex;flex-direction:column;gap:6px;color:var(--secondary);font-size:13px}
+select{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:9px;padding:8px 10px;font-size:14px;width:100%;min-height:41px;cursor:pointer}
+.tip{gap:18px;margin-top:13px;font-size:12px;color:var(--muted)}
+.result{padding:21px 24px 23px;background:var(--soft);border:1px solid var(--edge);border-radius:17px}
+.result-head{gap:10px}
+#preview{font-size:13px;font-weight:600;color:var(--accent);min-height:30px;gap:6px}
+#preview:hover{text-decoration:underline}
+#preview .icon{width:16px}
+.paper{gap:13px;margin:18px 0 14px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
+.paper svg{color:var(--accent)}
+.paper strong{font:620 15px/1.5 var(--mono);overflow-wrap:anywhere}
+.paper p{font-size:12px;color:var(--muted);margin-top:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 15px;line-height:1.55;font-size:14px}
+dt{color:var(--muted)}
+dd{text-align:right;font-weight:520}
+.primary{display:flex;width:100%;min-height:50px;color:white;background:#087154;gap:9px;border-radius:11px;font-size:16px;font-weight:610;margin-top:20px;box-shadow:0 3px 6px #08583e14}
+.primary:hover{background:#075b45;color:#fff}
+[data-theme=dark] .primary{background:var(--accent);color:var(--bg)}
+[data-theme=dark] .primary:hover{background:var(--bright)}
+.privacy{justify-content:center;font-size:12px;gap:5px;margin-top:13px;color:var(--muted)}
+.privacy .icon{height:14px;width:14px}
+footer{gap:5px 18px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:19px 4px 28px}
+footer span:first-child{font:540 12px/1.6 var(--mono)}
+dialog{border:1px solid var(--edge);border-radius:20px;padding:0;color:var(--txt);background:var(--card);width:min(530px,calc(100vw - 32px));max-height:86dvh;box-shadow:0 10px 45px #122d2733;overscroll-behavior:contain}
+dialog::backdrop{background:#0a282477}
 dialog[open]{display:flex;flex-direction:column}
-.dialog-head{padding:20px 22px 14px 28px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.dialog-head h2{font-size:20px;line-height:1.4}
-.dialog-body{overflow:auto;min-height:0;padding:0 28px 24px;font-size:14px;color:var(--muted);line-height:1.8}
-.dialog-body h3{font-size:15px;margin:17px 0 4px;color:var(--text)}
-.dialog-body h3:first-child{margin-top:0}
-#templateDialog{width:min(790px,calc(100vw - 32px))}
-#templateDialog p{font-size:14px;color:var(--muted);padding:0 28px 15px}
-pre{margin:0;overflow:auto;font:13px/1.7 var(--mono);text-align:left;background:#f4f8f5;border-top:1px solid var(--border);padding:17px 28px;tab-size:2}
+.dialog-head{padding:17px 17px 12px 26px;gap:10px}
+.dialog-head h2{font-size:20px}
+.instructions{overflow:auto;min-height:0;padding:0 26px 24px;font-size:14px;color:var(--secondary);line-height:1.8}
+.instructions h3{font-size:15px;margin:16px 0 4px;color:var(--txt)}
+.instructions h3:first-child{margin-top:0}
+.instructions p+p{margin-top:7px}
+#templateDialog{width:min(800px,calc(100vw - 24px))}
+.safe{font-size:13px;color:var(--muted);padding:0 26px}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 22px}
+nav button{border-radius:7px;padding:6px 12px;color:var(--accent);font-size:13px;background:var(--tint)}
+nav button:hover{background:var(--pill)}
+pre{overflow:auto;min-height:0;font:13px/22px var(--mono);background:var(--soft);border-top:1px solid var(--edge);padding:16px 26px;tab-size:2}
 pre:focus-visible{outline-offset:-3px}
-noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
-@media(max-width:740px){
- .wrap{width:min(100% - 32px,620px)}
- .hero,.content{padding:28px}
- .art{width:58%}
- .hero p{font-size:14px;max-width:55%}
- .brand{font-size:16px;gap:8px}
- .brand .logo{width:32px;height:32px}
- .summary{padding:15px;gap:10px}
- .filename{font-size:14px}
- .stats{font-size:12px;column-gap:5px}
- .stats span+span:before{margin-right:5px}
+@media(max-width:1020px){
+ .wrap{width:calc(100% - 40px)}
+ .layout{grid-template-columns:1.25fr 1fr;padding:28px;gap:28px}
+ .hero{padding:28px}
+ .result{padding:18px}
+ .editions button{padding:13px 12px}
+ .editions small{font-size:12px}
+ .check{right:12px;top:16px}
+ .art{transform:scaleX(1.08)}
+}
+@media(max-width:820px){
+ .wrap{width:min(640px,calc(100% - 32px))}
+ header{padding:20px 2px 18px}
+ .hero{padding:26px 24px}
+ h1{font-size:30px;margin-top:6px}
+ .hero p{max-width:55%;font-size:14px}
+ .art{width:65%;transform:scaleX(1)}
+ .layout{display:block;padding:24px}
+ .result{margin-top:16px}
+ .editions{margin-bottom:18px}
+ .hint{margin-bottom:17px}
+ summary{padding:15px 0 2px}
+ .paper{margin:12px 0 10px;padding-bottom:13px}
+ dl{gap:5px 14px}
+ .primary{margin-top:15px}
 }
 @media(max-width:530px){
- body{background:#f4f7f4}
- header{padding:17px 1px 14px;gap:5px}
- .wrap{width:calc(100% - 28px)}
- .brand{font-size:15px;gap:6px}
- .brand .logo{width:29px;height:29px;border-radius:9px}
- .brand .logo svg{width:22px}
- .help{gap:4px;font-size:13px}
- .help .icon{width:16px}
+ .wrap{width:calc(100% - 24px)}
+ header{padding:12px 3px 13px}
+ .brand{gap:7px;font-size:15px}
+ .logo{height:30px;width:30px;border-radius:9px}
+ .logo svg{width:22px}
+ .tools{gap:5px;font-size:13px}
+ .tools:after{display:none}
+ #helpButton{gap:4px}
+ .tools .icon{width:17px}
  main{border-radius:18px}
- .hero{padding:23px 20px 30px;min-height:182px}
- .art{width:74%;height:84%;right:-13%}
- .offline{font-size:12px;padding:2px 9px}
- h1{font-size:28px;margin:13px 0 7px;letter-spacing:-.75px}
- .hero p{max-width:62%;font-size:13px;line-height:1.65}
- .content{padding:23px 19px}
- label{font-size:15px}
- .field-head{margin-bottom:9px}
- .input{gap:6px;padding:0 7px 0 11px;min-height:52px}
- .input>.icon{width:18px}
- input{padding:11px 0}
- input::placeholder{font-size:14px}
- .paste{padding:6px 10px;font-size:13px}
+ .hero{padding:17px 18px 18px}
+ .art{width:77%;right:-4%;max-height:100%}
+ .offline{font-size:11px;gap:4px}
+ .offline .icon{width:13px;height:13px}
+ h1{font-size:26px;margin:6px 0}
+ .hero p{font-size:12px;max-width:54%}
+ .layout{padding:17px 16px 16px}
+ h2,.field-head label{font-size:15px}
+ .field-head{margin:0 0 7px;height:23px}
+ .input{gap:5px;padding:0 7px 0 10px;min-height:48px;border-radius:10px}
+ .input>.icon{width:17px}
+ input{padding:9px 0}
+ input::placeholder{font-size:13px}
+ .paste{padding:4px 10px;font-size:13px;min-height:33px}
  .paste .icon{display:none}
- .hint{font-size:12px;margin:8px 0 18px}
- .summary{padding:13px 12px;display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px}
- .file{width:29px;height:36px;grid-row:1 / 3}
- .file-info{display:contents}
- .filename{font-size:13px}
- .stats{grid-column:2 / 4;font-size:12px}
- .preview{grid-column:3;grid-row:1;min-height:25px;font-size:12px;gap:0}
- .preview .icon{width:14px}
- .download{font-size:16px;min-height:50px;margin-top:17px}
- .caution{font-size:12px;margin-top:13px}
- footer{padding:15px 1px 25px;font-size:12px;gap:3px 9px}
- footer .version{font-size:11px}
- .dialog-head{padding:16px 14px 10px 19px}
- .dialog-body{padding:0 19px 20px}
- #templateDialog p{padding:0 19px 12px}
- pre{padding:14px 19px}
+ .hint{font-size:12px;margin:6px 0 13px;min-height:19px}
+ .editions{margin:8px 0 14px;gap:8px}
+ .editions button{border-radius:10px;padding:10px}
+ .editions span{font-size:16px;gap:6px}
+ .editions em{padding:1px 5px;font-size:10px}
+ .editions small{font-size:11px;margin-top:4px}
+ .check{width:15px;height:15px;right:10px;top:13px}
+ summary{padding:12px 0 6px;font-size:14px;gap:6px}
+ #modCount{font-size:12px}
+ #fields{gap:10px}
+ select{font-size:16px;padding:8px}
+ .result{margin-top:10px;padding:12px 14px;border-radius:13px}
+ .paper{margin:8px 0 10px;padding-bottom:11px;gap:10px}
+ .paper svg{width:29px;height:36px}
+ .paper strong{font-size:14px}
+ .paper p{margin-top:1px}
+ dl{font-size:13px;gap:3px 12px}
+ .primary{min-height:46px;font-size:15px;margin-top:12px}
+ .privacy{margin-top:10px;font-size:11px}
+ footer{justify-content:center;padding:14px 2px 24px}
+ footer span:first-child{display:none}
+ .dialog-head{padding:12px 10px 9px 17px}
+ .dialog-head h2{font-size:18px}
+ .instructions{padding:0 17px 18px}
+ .safe{padding:0 17px}
+ pre{padding:14px 17px}
+ nav{margin:10px 14px;gap:4px}
+ nav button{padding:6px 8px;font-size:12px}
 }
 @media(max-width:374px){
- .brand .second,.brand .divider,.file{display:none}
- .input>.icon{display:none}
- .summary{grid-template-columns:0 1fr auto;column-gap:1px}
- .filename{grid-column:2}
- .stats{font-size:11px}
- .filename{font-size:12px}
- .hero p{max-width:70%}
- .caution{justify-content:flex-start}
+ .brand .second,.brand .divider,.input>.icon{display:none}
+ .editions button{padding:9px 7px}
+ .editions em{display:none}
+ .layout{padding:13px 12px}
+ .editions small{font-size:10px}
+ .hero p{max-width:67%}
+ .paper strong{font-size:13px}
+ input::placeholder{font-size:12px}
+ .paper p{font-size:11px}
+ .art{right:-9%}
+ .privacy{font-size:10px}
 }
-@media(prefers-reduced-motion:reduce){button{transition:none}}
-.versions{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 22px;flex-wrap:wrap}
-.switch{display:inline-flex;padding:3px;gap:3px;border-radius:11px;background:#eef4f0}
-.switch button{min-height:34px;padding:4px 15px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
-.switch button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #173d2d16}
-#features{font-size:13px;color:var(--muted)}
+#guide{padding-left:28px;color:var(--muted);font-size:13px;line-height:1.7}
+details[open]+#guide{display:none}
+#fields label:first-child{grid-column:1/-1}
+mark{background:var(--pill);color:var(--txt)}
+[data-theme=dark] .art [stroke-dasharray]{stroke:#9cd2ba}
+@media(max-width:820px){#guide{display:none}}
 @media(max-width:530px){
- .versions{margin-bottom:15px}
- .switch button{padding:4px 11px;font-size:13px}
- #features{font-size:12px}
+ .art{mask-image:linear-gradient(90deg,transparent 3%,black 44%)}
+ .hero p{max-width:53%}
+}
+@media(max-width:530px) and (max-height:880px){
+ .hero{padding-block:12px}
+ .hero p{display:none}
+ .hero h1{margin-bottom:0}
+ .art{width:57%}
+ .editions{margin-bottom:9px}
+ .layout{padding-block:12px}
+ .paper{padding-bottom:8px;margin-block:6px}
+ .result{margin-top:6px}
+ .privacy{margin-top:7px}
+ .hint{margin-bottom:7px}
+ .primary{margin-top:9px}
+ dl{font-size:12px;row-gap:1px}
+}
+#offInfo{margin-top:14px;padding:10px 12px;border-radius:9px;background:var(--tint);color:var(--secondary);font-size:13px;line-height:1.7}
+.name-row{margin:0 0 21px}
+.name-row .field-head{height:24px;margin-bottom:9px}
+.name-row .field-head label{display:flex;gap:9px;align-items:center}
+.name-row small{font-size:12px;font-weight:400;color:var(--muted)}
+.name-row .input{min-height:46px;padding-right:14px}
+.name-row input{padding:8px 0;line-height:1.5;min-width:0;width:100%}
+.ext{padding-left:13px;border-left:1px solid var(--edge);font:500 14px/1.4 var(--mono);color:var(--secondary)}
+#nameError{font-size:13px;margin-top:6px;color:var(--danger)}
+#filename{white-space:pre-wrap}
+@media(max-width:820px){.name-row{margin-bottom:15px}}
+@media(max-width:530px){
+ .name-row{margin-bottom:12px}
+ .name-row .field-head{margin-bottom:6px}
+ .name-row .input{min-height:42px;padding-right:11px}
+ .name-row input{padding:6px 0}
+ .ext{font-size:13px;padding-left:9px}
+ .editions{margin-bottom:12px}
 }
 </style>
 </head>
@@ -172,18 +277,28 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
   <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9 9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="2.6"/></symbol>
 </svg>
 <div class="wrap">
-  <header>
-    <div class="brand">
+<header>
+  <div class="brand">
       <span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M3 24 14 6.5l4.1 6.4-2.7 4.2L14 14.9 8.3 24Z" fill="#fff"/><path d="M11.5 24 21 9.1 30 24h-5.2L21 17.6 17 24Z" fill="#a7e9c7"/></svg></span>
       <span>OpenClash</span><span class="divider">/</span><span class="second">Mihomo CN</span>
     </div>
-    <button class="help" id="helpButton" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#help"/></svg>使用说明</button>
-  </header>
-  <main>
-    <section class="hero">
-      <svg class="art" viewBox="0 0 500 210" preserveAspectRatio="none" aria-hidden="true">
+    
+  <div class="tools">
+    <button id="theme" aria-label="切换深色模式" title="切换深色模式"><svg class="icon" aria-hidden="true"><use id="themeIcon" href="#moon"/></svg></button>
+    <button id="helpButton" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#help"/></svg>使用说明</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <svg class="art" viewBox="0 0 500 210" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
         <defs>
           <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".27" stop-color="#fff" stop-opacity=".28"/><stop offset=".54" stop-color="#fff"/></linearGradient>
           <mask id="mist"><path fill="url(#fade)" d="M0 0H500V210H0Z"/></mask>
@@ -194,7 +309,7 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
           <g id="pine"><path d="M0 0-3.5 10-1.6 9-5.3 17-2.8 16-7.3 24-4.1 23-9.6 32-1.2 31-.8 37H.8l.4-6 8.4 1-5.5-9 3.2 1-4.5-8 2.5 1-3.7-8 1.9 1Z"/></g>
         </defs>
         <g mask="url(#mist)">
-          <circle cx="353" cy="94" r="34" fill="#ffda91"/>
+          <circle cx="353" cy="94" r="41" fill="#ffda91"/>
           <path fill="#fff" opacity=".8" d="M390 54q5-6 13-5 8-16 24-8 5 2 8 9 13-2 19 6h-69ZM132 83q4-7 16-7 11-17 25-4 9-2 16 6 11-1 15 5Z"/>
           <path fill="#d0e9d9" d="M0 141 80 119 127 125 194 92 227 111 244 102 282 118 327 91 357 114 383 97 421 118 500 90V210H0Z"/>
           <path fill="url(#ridge)" d="M0 165 110 147 149 124 190 140 252 108 274 114 326 139 357 119 380 117 424 84 435 86 457 72 500 94V210H0Z"/>
@@ -226,73 +341,92 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
           </g>
         </g>
       </svg>
-      <span class="offline"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>离线可用</span>
-      <h1>本地配置生成器</h1>
-      <p>粘贴订阅链接，生成可直接导入的 YAML 文件。</p>
-    </section>
-    <section class="content" aria-label="生成配置">
-      <noscript>请在本地浏览器中启用 JavaScript 后重新打开此文件。</noscript>
-      <div class="versions">
-        <div class="switch" role="group" aria-label="模板版本">
-          <button type="button" id="current" aria-pressed="true">V3.3</button>
-          <button type="button" id="legacy" aria-pressed="false">V3.2</button>
-        </div>
-        <span id="features" aria-live="polite">DNS 分流 · 支持自动选线</span>
-      </div>
+      
+    <div class="offline"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>离线可用</div>
+    <h1>本地配置生成器</h1>
+    <p>粘贴订阅链接，生成可直接导入的 YAML 文件。</p>
+  </section>
+  <div class="layout">
+    <section class="form" aria-label="配置选项">
+      <noscript>需要启用 JavaScript 才能生成配置。</noscript>
       <div class="field-head">
         <label for="subscription">订阅链接</label>
         <button id="clear" class="clear" type="button" hidden>清空</button>
       </div>
       <div class="input" id="field">
         <svg class="icon" aria-hidden="true"><use href="#link"/></svg>
-        <input id="subscription" type="password" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" dir="ltr" placeholder="粘贴你的订阅链接" aria-describedby="hint" required>
+        <input id="subscription" type="password" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" dir="ltr" placeholder="粘贴 Clash / Mihomo 订阅链接" aria-describedby="hint" required>
         <button id="reveal" class="small" type="button" aria-label="显示链接" title="显示链接" hidden><svg class="icon" aria-hidden="true"><use id="eyeIcon" href="#eye"/></svg></button>
         <button id="paste" class="paste" type="button"><svg class="icon" aria-hidden="true"><use href="#clip"/></svg>粘贴</button>
       </div>
-      <p id="hint" class="hint" role="status" aria-live="polite">使用 Clash 或 Mihomo 订阅地址，建议选择 HTTPS 链接。</p>
-      <div class="summary">
-        <svg class="file" viewBox="0 0 36 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 2h14l11 11v25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#e0f2e7"/>
-          <path d="M21 2v8a3 3 0 0 0 3 3h8" fill="#fff"/><path d="m12 22-4 4 4 4m11-8 4 4-4 4m-4-10-3 12"/>
-        </svg>
-        <div class="file-info">
-          <p class="filename" id="filename">Clash-V3.3-local.yaml</p>
-          <div class="stats"><span id="groups">26 个策略组</span><span>20 个规则集</span><span>Fake-IP</span></div>
-        </div>
-        <button class="preview" id="preview" type="button" aria-haspopup="dialog">预览模板<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <p id="hint" class="hint" role="status" aria-live="polite">支持 HTTP 和 HTTPS，建议使用加密的 HTTPS 链接。</p>
+      
+      <h2 id="templateLabel">模板版本</h2>
+      <div class="editions" role="group" aria-labelledby="templateLabel">
+        <button id="current" aria-pressed="true"><span>V3.3 <em>推荐</em></span><small>分流 DNS · 可自动选线</small><svg class="icon check" aria-hidden="true"><use href="#tick"/></svg></button>
+        <button id="legacy" aria-pressed="false"><span>V3.2</span><small>国内双 DoH · 手动选线</small><svg class="icon check" aria-hidden="true"><use href="#tick"/></svg></button>
       </div>
-      <button id="generate" class="download" type="button"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>生成并下载 YAML</button>
-      <p class="caution"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span>链接仅在本地处理。生成的文件含订阅凭据，请勿分享。</span></p>
+      <div class="name-row">
+        <div class="field-head">
+          <label for="customName">文件名 <small>选填</small></label>
+          <button id="defaultName" type="button" class="clear" hidden>恢复默认文件名</button>
+        </div>
+        <div class="input" id="nameField">
+          <input id="customName" type="text" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Clash-V3.3-local" aria-describedby="suffix nameError" dir="auto">
+          <span class="ext" id="suffix">.yaml</span>
+        </div>
+        <p id="nameError" role="alert" hidden></p>
+      </div>
+      <details id="advanced">
+        <summary><svg aria-hidden="true" class="icon"><use href="#sliders"/></svg>高级设置<span id="modCount">使用默认设置</span><svg class="icon arrow" aria-hidden="true"><use href="#down"/></svg></summary>
+        <div id="fields"></div>
+        <p id="offInfo" role="status" aria-live="polite" hidden></p>
+        <div class="tip"><p id="tips"></p><button id="reset">恢复默认</button></div>
+      </details>
+      <p id="guide">可调整默认节点、DNS 出口和更新间隔。</p>
     </section>
-  </main>
-  <footer><span class="version">OpenClash-Mihomo-CN · V3.3</span><span>内置模板 · 无需联网生成</span></footer>
+    <section class="result" aria-label="输出配置">
+      <div class="result-head"><h2>配置摘要</h2><button id="preview" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#code"/></svg>预览 YAML</button></div>
+      <div class="paper" aria-live="polite">
+        <svg width="35" height="43" viewBox="0 0 36 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 2h14l11 11v25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="currentColor" fill-opacity=".08"/>
+          <path d="M21 2v8a3 3 0 0 0 3 3h8"/><path d="m12 22-4 4 4 4m11-8 4 4-4 4m-4-10-3 12"/>
+        </svg>
+        <div><strong id="filename">Clash-V3.3-local.yaml</strong>
+          <p><span id="groups">26</span> 个策略组 · 20 个规则集 · Fake-IP</p>
+        </div>
+      </div>
+      <dl id="summary"></dl>
+      <button id="generate" class="primary"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>生成并下载 YAML</button>
+      <div class="privacy"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>链接仅在本机处理，下载后自动清空。</div>
+    </section>
+  </div>
+</main>
+<footer><span>OpenClash-Mihomo-CN</span><span>生成的 YAML 包含订阅凭据，请勿分享。</span></footer>
 </div>
-
 <dialog id="helpDialog" aria-labelledby="helpTitle">
-  <div class="dialog-head"><h2 id="helpTitle">使用说明</h2><button class="small dismiss" type="button" aria-label="关闭说明" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
-  <div class="dialog-body">
-    <h3>1. 复制订阅链接</h3>
-    <p>在服务商页面选择 Clash 或 Mihomo 格式，复制完整的 HTTP 或 HTTPS 订阅地址。一次粘贴一个地址。若“粘贴”按钮不可用，可在输入框里直接粘贴。</p>
-    <h3>2. 下载到本地</h3>
-    <p>点击“生成并下载 YAML”。工具只替换所选模板中 Airport 的订阅地址，不会访问链接或保存输入。请妥善保管生成的文件。</p>
-    <h3>3. 导入客户端</h3>
-    <p>在 OpenClash 的“配置管理”中上传并启用文件，也可以在支持 Mihomo 的客户端中导入本地配置。客户端启动后需要联网获取节点和规则。</p>
-    <h3>如何选择版本</h3>
-    <p>V3.3 增加地区旗帜和分流 DNS。“境外DNS”默认跟随“手动切换”。想按延迟选节点，可将“节点选择”改为“自动选择”。即使手动选节点，订阅加载时也可能发起测速。</p>
-    <p>V3.2 保留纯文字地区组、国内双 DoH 和手动选节点，不启用定时测速。</p>
-    <h3>首次使用</h3>
-    <p>订阅需要能直连。“规则下载”默认跟随“手动切换”。如果节点不可用，请手动换线。部分地区组没有节点时会拒绝连接，可改选“节点选择”。</p>
+  <div class="dialog-head"><h2 id="helpTitle">使用说明</h2><button class="dismiss" aria-label="关闭说明" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div class="instructions">
+    <h3>1. 粘贴订阅链接</h3>
+    <p>复制服务商提供的 Clash 或 Mihomo 订阅地址，每次一条。可直接按 ⌘V、Ctrl+V 或长按粘贴。工具仅检查格式，不会访问订阅，也不会保存链接。</p>
+    <h3>2. 选模板，按需调整</h3>
+    <p>V3.3 使用国内外分流 DNS，默认手动选线。想优选低延迟节点，请在高级设置中将「默认节点」设为「自动选择」。境外 DNS 出口和规则下载线路可分别选择。启用测速时，即使手动选线，内核也可能探测节点。将「测速间隔」设为「关闭」会移除自动选择组，使用该组的出口改为手动切换。重新开启后可再次选择自动选线。</p>
+    <p>V3.2 使用国内双 DoH、纯文字地区组和手动选线，不启用定时测速。两个版本的设置在本页分别保留，刷新后恢复默认。</p>
+    <p>将「订阅更新」设为「关闭」可停止定时获取节点。首次使用或没有可用缓存时仍需获取订阅。更换链接后，请在客户端手动刷新 Airport，避免继续使用旧缓存，规则集的每日更新不受影响。</p>
+    <h3>3. 下载并导入</h3>
+    <p>文件名可留空，也可填写「家庭路由器」等名称。系统自动补全 .yaml 后缀。切换版本时保留自定义名称，清空后恢复版本默认名。请勿在文件名中填写订阅凭据。</p>\n    <p>点击下载按钮或在输入框中按回车。将 YAML 上传到 OpenClash 的「配置管理」并启用，或导入支持 Mihomo 的客户端。订阅需要可直连，首次使用请检查节点和 20 个规则集是否加载。</p>
+    <h3>设置为何没有生效？</h3>
+    <p>默认出口只调整选项的排列顺序。面板已保存的选择和插件覆写可能优先。AI 服务、PayPal 和 Telegram 等组有独立出口，所选地区没有节点时需手动换组。</p>
   </div>
 </dialog>
 <dialog id="templateDialog" aria-labelledby="previewTitle">
-  <div class="dialog-head"><h2 id="previewTitle">V3.3 模板预览</h2><button class="small dismiss" type="button" aria-label="关闭预览" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
-  <p>预览始终显示示例地址。下载时才写入你的订阅链接。</p>
-  <pre id="source" tabindex="0" aria-label="公开 YAML 模板"></pre>
+  <div class="dialog-head"><h2 id="previewTitle">预览 YAML</h2><button class="dismiss" aria-label="关闭预览" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <p class="safe">已应用当前选项。预览只显示示例地址，下载时才写入真实链接。</p>
+  <nav aria-label="预览章节" id="chapters"></nav>
+  <pre id="source" tabindex="0" aria-label="脱敏配置预览"></pre>
 </dialog>
 <script>
 "use strict";
-
-// 内置的公开模板与 Clash-V3.3.yaml 一致，仅在下载时替换 Airport.url。
 const CURRENT = String.raw`# OpenClash-Mihomo-CN V3.3
 # https://github.com/wuay-8/OpenClash-Mihomo-CN
 # 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
@@ -1294,14 +1428,13 @@ rules:
   - RULE-SET,CN_IP,国内流量
   - MATCH,国际流量
 `;
-let template = CURRENT;
 const PLACEHOLDER = "https://example.com/YOUR_SUBSCRIPTION_URL";
 
 function subscriptionURL(raw) {
   const value = raw.trim();
   if (!value) throw new Error("请先粘贴订阅链接。");
-  if (value === PLACEHOLDER) throw new Error("这是模板示例地址，请换成自己的订阅链接。");
-  if (/\s|[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/u.test(value))
+  if (value === PLACEHOLDER || /^https?:\/\/example\.com\/YOUR_SUBSCRIPTION_URL(?:[?#/]|$)/i.test(value)) throw new Error("这是模板示例地址，请换成自己的订阅链接。");
+  if (/\s|[\u2028\u2029\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/u.test(value))
     throw new Error("请只粘贴一条完整的订阅链接，链接中不能包含空格或换行。");
   if (!/^https?:\/\/[^/?#\\]/i.test(value) || /[\\<>"]/.test(value))
     throw new Error("请输入以 https:// 或 http:// 开头的完整订阅地址。");
@@ -1316,157 +1449,356 @@ function subscriptionURL(raw) {
   return value;
 }
 
-function buildYaml(raw) {
-  const value = subscriptionURL(raw);
-  const marker = "    url: " + PLACEHOLDER + "\n";
-  const lines = template.split(marker);
-  if (lines.length !== 2 || !/\nproxy-providers:\n  Airport:\n    type: http\n$/.test(lines[0]))
-    throw new Error("内置模板缺少唯一的订阅地址，请重新下载生成器。");
-  // YAML single-quoted scalars escape a single quote by doubling it.
-  // Concatenation also preserves dollar signs in signed URLs.
-  return lines[0] + "    url: '" + value.replace(/'/g, "''") + "'\n" + lines[1];
+// These transformations are scoped to the two embedded templates. Never edit a signed URL.
+const settings = {
+  node: {group:"节点选择", label:"默认节点"},
+  dns: {group:"境外DNS", label:"境外 DNS 出口"},
+  rules: {group:"规则下载", label:"规则下载"},
+  hours: {values:[6,12,24,0], label:"订阅更新", unit:" 小时"},
+  minutes: {values:[5,10,15,30,0], label:"测速间隔", unit:" 分钟"}
+};
+const defaults = {node:"手动切换",dns:"手动切换",rules:"手动切换",hours:6,minutes:10};
+function original(version) {
+  if(version==="V3.3")return CURRENT;
+  if(version==="V3.2")return LEGACY;
+  throw new Error("无法识别模板版本。");
+}
+function allowedKeys(version){
+  return Object.keys(settings).filter(key=>version==="V3.3"||!["dns","minutes"].includes(key));
+}
+function groupOptions(template, group) {
+  const marker="  - name: "+group+"\n    type: select\n    proxies:\n";
+  const halves=template.split(marker);
+  if(halves.length!==2)throw new Error("模板策略组不匹配，请重新下载生成器。");
+  const entries=halves[1].match(/^(?:      - [^\n]+\n)+/)?.[0];
+  if(!entries)throw new Error("模板策略组缺少选项。");
+  const lines=entries.trimEnd().split("\n");
+  const choices=lines.map(line=>line.slice(8).replace(/^'|'$/g,""));
+  return {choices,moveFirst(index) {
+    const selected=lines.splice(index,1)[0];
+    return halves[0]+marker+[selected,...lines].join("\n")+"\n"+halves[1].slice(entries.length);
+  }};
+}
+function valuesFor(version,key) {
+  const item=settings[key];
+  if(item.values)return item.values;
+  // Keep DIRECT available in the client, but never make it the initial proxy through this UI.
+  return groupOptions(original(version),item.group).choices.filter(s=>s!=="DIRECT");
+}
+// A url-test group can schedule checks even when provider checks are disabled.
+// Remove the group and both references. Use the same shape for preview comparisons.
+function withoutTests(template, baseline=false) {
+  const yaml=template
+    .replace(/^    # 测试由订阅提供者执行.*\n    health-check:\n(?:      .+\n)+/m,
+             "    health-check:\n      enable: "+(baseline?"true":"false")+"\n")
+    .replace(/^  - name: 自动选择\n(?:    .+\n)+/m,"")
+    .replace(/^      - 自动选择\n/gm,"")
+    .replace("，不会按测速结果切换。","。");
+  if(yaml.includes("自动选择")||yaml.includes("generate_204")||!yaml.includes("    health-check:\n      enable: "+(baseline?"true":"false")+"\n"))
+    throw new Error("模板测速设置不匹配。");
+  return yaml;
+}
+function prepareTemplate(version="V3.3",options={}){
+  let yaml=original(version);
+  if(version==="V3.3"&&options.minutes===0){
+    if([options.node,options.dns].includes("自动选择"))throw new Error("请先启用测速，或改用手动选线。");
+    yaml=withoutTests(yaml);
+  }
+  for(const [key,value] of Object.entries(options)){
+    if(!allowedKeys(version).includes(key)||!valuesFor(version,key).includes(value))
+      throw new Error("此配置选项不适用于当前模板，请恢复默认设置。");
+    if(value===defaults[key]||(key==="minutes"&&value===0))continue;
+    if(settings[key].group){
+      const group=groupOptions(yaml,settings[key].group);
+      yaml=group.moveFirst(group.choices.indexOf(value));
+    }else{
+      const subscription=key==="hours", seconds=subscription?value*3600:value*60;
+      const pattern=subscription?/^    interval: 21600$/gm:/^(?: {4}| {6})interval: 600$/gm;
+      if(yaml.match(pattern)?.length!==(subscription?1:2))throw new Error("模板间隔不匹配。");
+      yaml=yaml.replace(pattern,line=>line.replace(/\d+$/,String(seconds)));
+    }
+  }
+  return yaml;
+}
+function buildYaml(raw,version="V3.3",options={}){
+  const value=subscriptionURL(raw);
+  const yaml=prepareTemplate(version,options);
+  const marker="    url: "+PLACEHOLDER+"\n";
+  const parts=yaml.split(marker);
+  if(parts.length!==2||!/\nproxy-providers:\n  Airport:\n    type: http\n$/.test(parts[0]))
+    throw new Error("内置模板缺少唯一的订阅地址。");
+  return parts[0]+"    url: '"+value.replace(/'/g,"''")+"'\n"+parts[1];
 }
 
-const byId = id => document.getElementById(id);
-const input = byId("subscription");
-const hint = byId("hint");
-if (!navigator.clipboard?.readText) {
-  byId("paste").hidden = true;
-  hint.textContent = "请直接在输入框中按 ⌘V、Ctrl+V 或长按粘贴。";
+// Validate the download name separately from the YAML and the subscription.
+function downloadName(raw,version="V3.3"){
+  const text=raw.trim();
+  if(!text)return "Clash-"+version+"-local.yaml";
+  if(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069\u200b\u200e\u200f\ufeff]/u.test(raw))
+    throw new Error("文件名不能包含换行或隐藏控制字符。");
+  const stem=text.replace(/(?:\.ya?ml)+$/i,"").trim();
+  if(!stem||stem.startsWith(".")||stem.endsWith("."))
+    throw new Error("请输入文件名，开头和末尾请勿使用句点。");
+  if(/[\\/:*?"<>|]/u.test(stem))
+    throw new Error('文件名不能包含以下字符  \\ / : * ? " < > |');
+  if(/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i.test(stem))
+    throw new Error("这是系统保留名称，请换一个文件名。");
+  const result=stem+".yaml";
+  if(new TextEncoder().encode(result).length>240)
+    throw new Error("文件名过长，请缩短至 240 字节以内（含后缀）。");
+  return result;
 }
-const initialHint = hint.textContent;
-function chooseVersion(current) {
-  const version = current ? "V3.3" : "V3.2";
-  template = current ? CURRENT : LEGACY;
-  byId("current").setAttribute("aria-pressed", String(current));
-  byId("legacy").setAttribute("aria-pressed", String(!current));
-  byId("features").textContent = current ? "DNS 分流 · 支持自动选线" : "国内双 DoH · 手动选节点";
-  byId("filename").textContent = "Clash-" + version + "-local.yaml";
-  byId("groups").textContent = current ? "26 个策略组" : "24 个策略组";
-  byId("previewTitle").textContent = version + " 模板预览";
-  document.querySelector(".version").textContent = "OpenClash-Mihomo-CN · " + version;
-  mask(true);
-  changed();
+const byId=id=>document.getElementById(id);
+const input=byId("subscription"),hint=byId("hint");
+const prefs={"V3.3":{},"V3.2":{}};
+let version="V3.3",revision=0;
+const selected=()=>prefs[version];
+const valueFor=k=>selected()[k]??defaults[k];
+const dark=matchMedia("(prefers-color-scheme: dark)");
+function theme(on){
+  document.documentElement.dataset.theme=on?"dark":"light";
+  byId("themeIcon").setAttribute("href",on?"#sun":"#moon");
+  const label=on?"切换浅色模式":"切换深色模式";
+  byId("theme").title=label;
+  byId("theme").setAttribute("aria-label",label);
 }
-byId("current").addEventListener("click", () => chooseVersion(true));
-byId("legacy").addEventListener("click", () => chooseVersion(false));
-let revision = 0;
-
-function setHint(message = initialHint, state = "") {
-  hint.textContent = message;
-  hint.dataset.state = state;
-  input.setAttribute("aria-invalid", String(state === "error"));
-  byId("field").classList.toggle("error", state === "error");
+theme(dark.matches);
+byId("theme").onclick=()=>theme(document.documentElement.dataset.theme!=="dark");
+if(!navigator.clipboard?.readText){
+  byId("paste").hidden=true;
+  hint.textContent="请按 ⌘V、Ctrl+V 或长按输入框粘贴链接。";
 }
-
-function mask(hidden) {
-  input.type = hidden ? "password" : "text";
-  const label = hidden ? "显示链接" : "隐藏链接";
-  byId("reveal").setAttribute("aria-label", label);
-  byId("reveal").title = label;
-  byId("eyeIcon").setAttribute("href", hidden ? "#eye" : "#hide");
+const initialHint=hint.textContent;
+function setHint(message=initialHint,state=""){
+  hint.textContent=message;
+  hint.dataset.state=state;
+  input.setAttribute("aria-invalid",String(state==="error"));
+  byId("field").classList.toggle("error",state==="error");
 }
-
-function changed() {
+function mask(hidden=true){
+  input.type=hidden?"password":"text";
+  const label=hidden?"显示链接":"隐藏链接";
+  byId("reveal").setAttribute("aria-label",label);
+  byId("reveal").title=label;
+  byId("eyeIcon").setAttribute("href",hidden?"#eye":"#hide");
+}
+function changed(validate=false){
   revision++;
-  byId("clear").hidden = byId("reveal").hidden = !input.value;
-  if (!input.value) mask(true);
-  if (/^http:\/\//i.test(input.value.trim())) {
-    setHint("HTTP 订阅未加密。如果服务商提供 HTTPS 地址，建议优先使用。", "warn");
-  } else {
-    setHint();
-  }
+  byId("clear").hidden=byId("reveal").hidden=!input.value;
+  if(!input.value){mask();setHint();return;}
+  try{subscriptionURL(input.value)}
+  catch(err){if(validate)setHint(err.message,"error");else setHint();return;}
+  if(/^http:\/\//i.test(input.value.trim()))setHint("HTTP 订阅未加密，建议优先使用 HTTPS 地址。","warn");
+  else setHint("链接格式正确，尚未请求订阅。","ok");
 }
-
-function clearLink() {
-  input.value = "";
-  changed();
-}
-
-function acceptPaste(text) {
-  // Validate before a single-line input can silently remove embedded line breaks.
-  const value = text.trim();
-  if (!value || /[\r\n\u2028\u2029]/.test(value)) {
+function clearLink(){input.value="";changed();}
+function acceptPaste(raw){
+  const text=raw.trim();
+  if(!text||/[\r\n\u2028\u2029]/.test(text)){
     clearLink();
-    setHint(value ? "检测到多行内容，请一次只粘贴一条链接。" : "剪贴板没有可用的订阅链接。", "error");
-    input.focus();
-    return;
+    setHint(text?"检测到多行内容，请一次只粘贴一条链接。":"剪贴板中没有可用的链接。","error");
+  }else{
+    mask();input.value=text;changed(true);
   }
-  mask(true);
-  input.value = value;
-  changed();
-  try { subscriptionURL(value); }
-  catch (err) { setHint(err.message, "error"); }
   input.focus();
 }
-
-function generate() {
-  let yaml;
-  try { yaml = buildYaml(input.value); }
-  catch (err) {
-    setHint(err.message, "error");
+input.addEventListener("input",()=>changed());
+input.addEventListener("blur",()=>{if(input.value)changed(true)});
+input.addEventListener("paste",e=>{
+  if(e.clipboardData){e.preventDefault();acceptPaste(e.clipboardData.getData("text/plain"));}
+});
+input.addEventListener("drop",e=>{
+  e.preventDefault();acceptPaste(e.dataTransfer.getData("text/plain"));
+});
+byId("paste").onclick=async()=>{
+  const current=++revision;
+  try{
+    const text=await navigator.clipboard.readText();
+    if(current===revision)acceptPaste(text);
+  }catch{
+    if(current!==revision)return;
+    setHint("请在输入框中按 ⌘V、Ctrl+V 或长按粘贴。","warn");
     input.focus();
-    return;
   }
-  let objectURL;
-  const anchor = document.createElement("a");
-  try {
-    const blob = new Blob([yaml], {type: "application/yaml;charset=utf-8"});
-    objectURL = URL.createObjectURL(blob);
-    anchor.href = objectURL;
-    anchor.download = byId("filename").textContent;
-    anchor.hidden = true;
-    document.body.appendChild(anchor);
+};
+byId("reveal").onclick=()=>mask(input.type!=="password");
+byId("clear").onclick=()=>{clearLink();input.focus()};
+function summary(){
+  const count=Object.keys(selected()).length;
+  byId("modCount").textContent=count?"已调整 "+count+" 项":"使用默认设置";
+  byId("modCount").classList.toggle("accent",!!count);
+  byId("reset").disabled=!count;
+  const list=byId("summary");
+  list.replaceChildren();
+  const row=(name,value,edited=false)=>{
+    const label=document.createElement("dt"),text=document.createElement("dd");
+    label.textContent=name;text.textContent=value;
+    if(edited)text.classList.add("accent");
+    list.append(label,text);
+  };
+  row("默认节点",valueFor("node"),!!selected().node);
+  if(version==="V3.3")row("境外 DNS",valueFor("dns"),!!selected().dns);
+  else row("DNS 解析","国内双 DoH");
+  row("规则下载",valueFor("rules"),!!selected().rules);
+  const updatesOff=valueFor("hours")===0;
+  const testsOff=version==="V3.3"&&valueFor("minutes")===0;
+  row("订阅更新",updatesOff?"关闭":"每 "+valueFor("hours")+" 小时","hours" in selected());
+  if(version==="V3.3")row("测速间隔",testsOff?"关闭":valueFor("minutes")+" 分钟","minutes" in selected());
+  else row("定时测速","关闭");
+  byId("groups").textContent=version==="V3.2"?"24":testsOff?"25":"26";
+  const notes=[];
+  if(updatesOff)notes.push("无缓存时仍会获取订阅。更换链接后，请在客户端手动刷新 Airport，以免沿用旧节点。");
+  if(testsOff)notes.push("已关闭测速。使用「自动选择」的出口会改为「手动切换」，指定地区不变。");
+  byId("offInfo").hidden=!notes.length;
+  byId("offInfo").textContent=notes.join(" ");
+  const region=Object.values(selected()).some(value=>typeof value==="string"&&!["节点选择","自动选择"].includes(value));
+  byId("tips").textContent=region?"所选地区没有节点时会拒绝连接。请检查客户端已保存的选择。":"仅调整初始选择，客户端已保存的选项可能优先。";
+}
+const customName=byId("customName");
+function updateName(){
+  let name="",error="";
+  try{name=downloadName(customName.value,version)}
+  catch(err){error=err.message}
+  byId("defaultName").hidden=!customName.value;
+  byId("nameField").classList.toggle("error",!!error);
+  customName.setAttribute("aria-invalid",String(!!error));
+  byId("nameError").hidden=!error;
+  byId("nameError").textContent=error;
+  byId("filename").textContent=name||"请检查文件名";
+  return name;
+}
+customName.addEventListener("input",updateName);
+customName.addEventListener("focus",()=>mask());
+customName.addEventListener("blur",()=>{
+  const name=updateName();
+  if(name)customName.value=customName.value.trim()?name.slice(0,-5):"";
+  updateName();
+});
+byId("defaultName").onclick=()=>{
+  customName.value="";
+  updateName();
+  customName.focus();
+};
+function configure(v){
+  version=v;
+  const current=v==="V3.3";
+  byId("current").setAttribute("aria-pressed",String(current));
+  byId("legacy").setAttribute("aria-pressed",String(!current));
+  byId("guide").textContent=current?"可调整默认节点、境外 DNS 出口、规则下载线路和更新间隔。":"可调整默认节点、规则下载线路和订阅更新间隔。";
+
+  customName.placeholder=downloadName("",v).slice(0,-5);
+  updateName();
+  const fields=byId("fields");
+  fields.replaceChildren();
+  for(const key of allowedKeys(v)){
+    const item=settings[key],field=document.createElement("label"),select=document.createElement("select");
+    field.textContent=item.label;
+    select.id=key;
+    select.autocomplete="off";
+    for(const val of valuesFor(v,key)){
+      if(val==="自动选择"&&valueFor("minutes")===0)continue;
+      select.add(new Option(val===0?"关闭":val+(item.unit||""),String(val)));
+    }
+    select.value=String(valueFor(key));
+    select.onchange=()=>{
+      const value=item.unit?Number(select.value):select.value;
+      if(value===defaults[key])delete selected()[key];else selected()[key]=value;
+      if(key==="minutes"){
+        if(value===0){
+          for(const k of ["node","dns"])if(selected()[k]==="自动选择")delete selected()[k];
+        }
+        configure(v);
+        byId("minutes").focus({preventScroll:true});
+        return;
+      }
+      summary();mask();changed(true);
+    };
+    field.append(select);fields.append(field);
+  }
+  mask();changed(true);summary();
+}
+byId("current").onclick=()=>configure("V3.3");
+byId("legacy").onclick=()=>configure("V3.2");
+byId("reset").onclick=()=>{prefs[version]={};configure(version);byId("node").focus()};
+configure(version);
+byId("helpButton").onclick=()=>{mask();byId("helpDialog").showModal()};
+byId("preview").onclick=()=>{
+  mask();
+  const source=byId("source"),tabs=byId("chapters");
+  const yaml=prepareTemplate(version,selected());
+  const baseLines=(selected().minutes===0?withoutTests(original(version),true):original(version)).split("\n");
+  const lines=yaml.split("\n");
+  const firstChange=lines.findIndex((line,i)=>line!==baseLines[i]);
+  source.replaceChildren();
+  for(const [i,line] of lines.entries()){
+    if(i)source.append("\n");
+    if(line===baseLines[i])source.append(line);
+    else{
+      const mark=document.createElement("mark");
+      mark.textContent=line;
+      source.append(mark);
+    }
+  }
+  tabs.replaceChildren();
+  for(const [title,marker] of [["开头",""],["DNS","dns:"],["订阅","proxy-providers:"],["策略组","proxy-groups:"],["规则集","rule-providers:"],["分流","rules:"]]){
+    const button=document.createElement("button");
+    button.textContent=title;
+    button.onclick=()=>{
+      const i=marker?yaml.indexOf("\n"+marker+"\n"):-1;
+      const top=i<0?0:yaml.slice(0,i).split("\n").length;
+      source.scrollTop=top*parseFloat(getComputedStyle(source).lineHeight);
+      source.scrollLeft=0;
+    };
+    tabs.append(button);
+  }
+  if(firstChange>=0){
+    const next=document.createElement("button");
+    next.textContent="定位修改";
+    const starts=lines.map((_,i)=>i).filter(i=>lines[i]!==baseLines[i]&&(i===0||lines[i-1]===baseLines[i-1]));
+    let at=0;
+    next.onclick=()=>{
+      source.scrollLeft=0;
+      source.scrollTop=Math.max(0,starts[at]-3)*parseFloat(getComputedStyle(source).lineHeight);
+      at=(at+1)%starts.length;
+    };
+    tabs.append(next);
+  }
+  byId("previewTitle").textContent=version+" · YAML 预览";
+  byId("templateDialog").showModal();
+  source.scrollTop=source.scrollLeft=0;
+};
+document.querySelectorAll(".dismiss").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+function generate(){
+  let yaml;
+  try{yaml=buildYaml(input.value,version,selected())}
+  catch(err){mask();setHint(err.message,"error");input.focus();return;}
+  const filename=updateName();
+  if(!filename){customName.focus();return;}
+  const anchor=document.createElement("a");
+  let url;
+  try{
+    url=URL.createObjectURL(new Blob([yaml],{type:"application/yaml;charset=utf-8"}));
+    anchor.href=url;
+    anchor.download=filename;
+    anchor.hidden=true;
+    document.body.append(anchor);
     anchor.click();
     clearLink();
-    setHint("已发起下载，订阅链接已从输入框清除。", "ok");
-  } catch {
-    setHint("无法启动下载，请用支持本地文件下载的浏览器打开生成器。", "warn");
-  } finally {
+    setHint("已发起 "+version+" 下载，订阅链接已清空。","ok");
+  }catch{
+    setHint("无法启动下载，请使用支持文件下载的浏览器。","warn");
+  }finally{
     anchor.remove();
-    if (objectURL) setTimeout(() => URL.revokeObjectURL(objectURL), 15000);
+    if(url)setTimeout(()=>URL.revokeObjectURL(url),15000);
   }
 }
-
-input.addEventListener("input", changed);
-input.addEventListener("paste", e => {
-  if (e.clipboardData) {
-    e.preventDefault();
-    acceptPaste(e.clipboardData.getData("text/plain"));
-  }
+for(const field of [input,customName])field.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.isComposing&&!e.repeat){e.preventDefault();generate();}
 });
-input.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.isComposing && !e.repeat) {
-    e.preventDefault();
-    generate();
-  }
-});
-byId("paste").addEventListener("click", async () => {
-  const current = ++revision;
-  try {
-    const text = await navigator.clipboard.readText();
-    if (current === revision) acceptPaste(text);
-  } catch {
-    if (current !== revision) return;
-    setHint("浏览器未开放剪贴板权限。请在输入框中按 ⌘V、Ctrl+V 或长按粘贴。", "warn");
-    input.focus();
-  }
-});
-byId("reveal").addEventListener("click", () => mask(input.type !== "password"));
-byId("clear").addEventListener("click", () => { clearLink(); input.focus(); });
-byId("generate").addEventListener("click", generate);
-byId("helpButton").addEventListener("click", () => byId("helpDialog").showModal());
-byId("preview").addEventListener("click", () => {
-  byId("source").textContent = template;
-  byId("templateDialog").showModal();
-  byId("source").scrollTop = 0;
-});
-document.querySelectorAll(".dismiss").forEach(button => {
-  button.addEventListener("click", () => button.closest("dialog").close());
-});
-document.addEventListener("visibilitychange", () => { if (document.hidden) mask(true); });
-window.addEventListener("pagehide", clearLink);
-window.addEventListener("pageshow", clearLink);
+byId("generate").onclick=generate;
+document.addEventListener("visibilitychange",()=>{if(document.hidden){mask();revision++;}});
+window.addEventListener("pagehide",clearLink);
+window.addEventListener("pageshow",()=>{clearLink();configure(version)});
 </script>
 </body>
 </html>
