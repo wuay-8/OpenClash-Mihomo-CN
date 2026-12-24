@@ -1,4 +1,4 @@
-# OpenClash-Mihomo-CN V3.2
+# OpenClash-Mihomo-CN V3.3
 # https://github.com/wuay-8/OpenClash-Mihomo-CN
 # 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
 # 原生内核默认仅本机访问。OpenClash 可能重写监听地址和密钥，请核对插件设置。
@@ -54,12 +54,25 @@ dns:
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-  nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+  # 直连和节点解析独立于境外出口，避免首次获取订阅时依赖尚未加载的节点。
   proxy-server-nameserver:
     - https://dns.alidns.com/dns-query
     - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: false
+  nameserver-policy:
+    '+.cn':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    'rule-set:CN':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+  # 默认解析走独立策略组。两家 DoH 共用所选出口，节点故障时请切换「境外DNS」。
+  nameserver:
+    - 'https://1.1.1.1/dns-query#境外DNS'
+    - 'https://8.8.8.8/dns-query#境外DNS'
   fake-ip-filter:
     - '*.lan'
     - '*.local'
@@ -92,18 +105,26 @@ proxy-providers:
     interval: 21600
     proxy: DIRECT
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+    # 测试由订阅提供者执行，手动策略不会因测速结果切换。
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      timeout: 5000
+      lazy: true
 
 proxy-groups:
   - name: 节点选择
     type: select
     proxies:
       - 手动切换
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
-      - 台湾
-      - 韩国
+      - 自动选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
       - 其他地区
       - DIRECT
   # 订阅或地区列表为空时拒绝连接，避免落到 COMPATIBLE 直连。可手动切换到其他组。
@@ -112,76 +133,98 @@ proxy-groups:
     empty-fallback: REJECT
     use:
       - Airport
-  # 没有已保存的选择时，规则下载使用订阅过滤后的首个节点，不检测连通性。
+  - name: 自动选择
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    timeout: 5000
+    tolerance: 80
+    lazy: true
+  - name: 境外DNS
+    type: select
+    proxies:
+      - 手动切换
+      - 自动选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
+      - 其他地区
+  # 没有已保存的选择时，规则下载使用订阅过滤后的首个节点，不会按测速结果切换。
   # 若需优先香港，可在面板中将“规则下载”切到香港。保存过的选择会被恢复。
   - name: 规则下载
     type: select
     proxies:
       - 手动切换
-      - 香港
-      - 日本
-      - 新加坡
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇸🇬 新加坡'
       - 节点选择
       - DIRECT
-  - name: 香港
+  - name: '🇭🇰 香港'
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)
+    filter: (?i)🇭🇰|香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: 日本
+  - name: '🇯🇵 日本'
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)
+    filter: (?i)🇯🇵|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: 美国
+  - name: '🇺🇸 美国'
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)
+    filter: (?i)🇺🇸|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: 新加坡
+  - name: '🇸🇬 新加坡'
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)
+    filter: (?i)🇸🇬|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: 台湾
+  - name: '🇹🇼 台湾'
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)
+    filter: (?i)🇹🇼|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: 韩国
+  - name: '🇰🇷 韩国'
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+    filter: (?i)🇰🇷|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
     exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
   - name: 其他地区
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-    exclude-filter: (?i)香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+    exclude-filter: (?i)🇭🇰|香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)|🇯🇵|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)|🇺🇸|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)|🇸🇬|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)|🇹🇼|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)|🇰🇷|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
   - name: 国际流量
     type: select
     proxies:
       - 节点选择
       - 手动切换
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
-      - 台湾
-      - 韩国
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
       - 其他地区
   - name: 国内流量
     type: select
@@ -196,95 +239,95 @@ proxy-groups:
   - name: AI服务
     type: select
     proxies:
-      - 美国
-      - 新加坡
-      - 日本
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇯🇵 日本'
       - 节点选择
       - 手动切换
   - name: YouTube
     type: select
     proxies:
       - 节点选择
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
-      - 台湾
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
   - name: 国外媒体
     type: select
     proxies:
       - 节点选择
       - 手动切换
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
-      - 台湾
-      - 韩国
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
       - 其他地区
       - DIRECT
   - name: Telegram
     type: select
     proxies:
-      - 新加坡
-      - 香港
-      - 日本
-      - 美国
+      - '🇸🇬 新加坡'
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
       - 节点选择
   - name: Google
     type: select
     proxies:
       - 节点选择
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
-      - 台湾
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
   - name: Google FCM
     type: select
     proxies:
       - 节点选择
       - DIRECT
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
   - name: Microsoft
     type: select
     proxies:
       - DIRECT
       - 节点选择
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
   - name: Apple
     type: select
     proxies:
       - DIRECT
       - 节点选择
-      - 香港
-      - 日本
-      - 美国
-      - 新加坡
-      - 台湾
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
   - name: PayPal
     type: select
     proxies:
-      - 美国
+      - '🇺🇸 美国'
       - 节点选择
-      - 香港
-      - 新加坡
+      - '🇭🇰 香港'
+      - '🇸🇬 新加坡'
       - DIRECT
   - name: Steam
     type: select
     proxies:
       - DIRECT
       - 节点选择
-      - 香港
-      - 日本
-      - 新加坡
-      - 美国
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇸🇬 新加坡'
+      - '🇺🇸 美国'
   - name: WeChat
     type: select
     proxies:

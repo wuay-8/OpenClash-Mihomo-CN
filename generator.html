@@ -149,6 +149,16 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
  .caution{justify-content:flex-start}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.versions{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 22px;flex-wrap:wrap}
+.switch{display:inline-flex;padding:3px;gap:3px;border-radius:11px;background:#eef4f0}
+.switch button{min-height:34px;padding:4px 15px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
+.switch button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 1px 3px #173d2d16}
+#features{font-size:13px;color:var(--muted)}
+@media(max-width:530px){
+ .versions{margin-bottom:15px}
+ .switch button{padding:4px 11px;font-size:13px}
+ #features{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -222,6 +232,13 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
     </section>
     <section class="content" aria-label="生成配置">
       <noscript>请在本地浏览器中启用 JavaScript 后重新打开此文件。</noscript>
+      <div class="versions">
+        <div class="switch" role="group" aria-label="模板版本">
+          <button type="button" id="current" aria-pressed="true">V3.3</button>
+          <button type="button" id="legacy" aria-pressed="false">V3.2</button>
+        </div>
+        <span id="features" aria-live="polite">DNS 分流 · 支持自动选线</span>
+      </div>
       <div class="field-head">
         <label for="subscription">订阅链接</label>
         <button id="clear" class="clear" type="button" hidden>清空</button>
@@ -239,8 +256,8 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
           <path d="M21 2v8a3 3 0 0 0 3 3h8" fill="#fff"/><path d="m12 22-4 4 4 4m11-8 4 4-4 4m-4-10-3 12"/>
         </svg>
         <div class="file-info">
-          <p class="filename" id="filename">Clash-V3.2-local.yaml</p>
-          <div class="stats"><span>24 个策略组</span><span>20 个规则集</span><span>Fake-IP</span></div>
+          <p class="filename" id="filename">Clash-V3.3-local.yaml</p>
+          <div class="stats"><span id="groups">26 个策略组</span><span>20 个规则集</span><span>Fake-IP</span></div>
         </div>
         <button class="preview" id="preview" type="button" aria-haspopup="dialog">预览模板<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
@@ -248,7 +265,7 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
       <p class="caution"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span>链接仅在本地处理。生成的文件含订阅凭据，请勿分享。</span></p>
     </section>
   </main>
-  <footer><span class="version">OpenClash-Mihomo-CN · V3.2</span><span>内置模板 · 无需联网生成</span></footer>
+  <footer><span class="version">OpenClash-Mihomo-CN · V3.3</span><span>内置模板 · 无需联网生成</span></footer>
 </div>
 
 <dialog id="helpDialog" aria-labelledby="helpTitle">
@@ -257,23 +274,548 @@ noscript{display:block;color:var(--red);margin:15px 0;font-size:14px}
     <h3>1. 复制订阅链接</h3>
     <p>在服务商页面选择 Clash 或 Mihomo 格式，复制完整的 HTTP 或 HTTPS 订阅地址。一次粘贴一个地址。若“粘贴”按钮不可用，可在输入框里直接粘贴。</p>
     <h3>2. 下载到本地</h3>
-    <p>点击“生成并下载 YAML”。工具只替换 V3.2 模板中 Airport 的订阅地址，不会访问链接或保存输入。请妥善保管生成的文件。</p>
+    <p>点击“生成并下载 YAML”。工具只替换所选模板中 Airport 的订阅地址，不会访问链接或保存输入。请妥善保管生成的文件。</p>
     <h3>3. 导入客户端</h3>
     <p>在 OpenClash 的“配置管理”中上传并启用文件，也可以在支持 Mihomo 的客户端中导入本地配置。客户端启动后需要联网获取节点和规则。</p>
+    <h3>如何选择版本</h3>
+    <p>V3.3 增加地区旗帜和分流 DNS。“境外DNS”默认跟随“手动切换”。想按延迟选节点，可将“节点选择”改为“自动选择”。即使手动选节点，订阅加载时也可能发起测速。</p>
+    <p>V3.2 保留纯文字地区组、国内双 DoH 和手动选节点，不启用定时测速。</p>
     <h3>首次使用</h3>
     <p>订阅需要能直连。“规则下载”默认跟随“手动切换”。如果节点不可用，请手动换线。部分地区组没有节点时会拒绝连接，可改选“节点选择”。</p>
   </div>
 </dialog>
 <dialog id="templateDialog" aria-labelledby="previewTitle">
-  <div class="dialog-head"><h2 id="previewTitle">V3.2 模板预览</h2><button class="small dismiss" type="button" aria-label="关闭预览" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
+  <div class="dialog-head"><h2 id="previewTitle">V3.3 模板预览</h2><button class="small dismiss" type="button" aria-label="关闭预览" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button></div>
   <p>预览始终显示示例地址。下载时才写入你的订阅链接。</p>
   <pre id="source" tabindex="0" aria-label="公开 YAML 模板"></pre>
 </dialog>
 <script>
 "use strict";
 
-// 内置的公开模板与 Clash-V3.2.yaml 一致，仅在下载时替换 Airport.url。
-const TEMPLATE = String.raw`# OpenClash-Mihomo-CN V3.2
+// 内置的公开模板与 Clash-V3.3.yaml 一致，仅在下载时替换 Airport.url。
+const CURRENT = String.raw`# OpenClash-Mihomo-CN V3.3
+# https://github.com/wuay-8/OpenClash-Mihomo-CN
+# 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
+# 原生内核默认仅本机访问。OpenClash 可能重写监听地址和密钥，请核对插件设置。
+# 如需共享代理或 DNS，仅向受信网段开放所需端口。
+mixed-port: 7890
+allow-lan: false
+bind-address: '127.0.0.1'
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: 'off'
+external-controller: 127.0.0.1:9090
+# 控制接口默认仅本机可访问。请在本地添加 secret 并使用独立的随机密钥。
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+geo-auto-update: false
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports:
+        - 80
+        - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+        - 443
+        - 8443
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  skip-domain:
+    - +.push.apple.com
+
+dns:
+  enable: true
+  listen: 127.0.0.1:7874
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  use-system-hosts: false
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  # 直连和节点解析独立于境外出口，避免首次获取订阅时依赖尚未加载的节点。
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver-follow-policy: false
+  nameserver-policy:
+    '+.cn':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    'rule-set:CN':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+  # 默认解析走独立策略组。两家 DoH 共用所选出口，节点故障时请切换「境外DNS」。
+  nameserver:
+    - 'https://1.1.1.1/dns-query#境外DNS'
+    - 'https://8.8.8.8/dns-query#境外DNS'
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - +.local
+    - +.home.arpa
+    - localhost.ptlogin2.qq.com
+    - time.*.com
+    - time.*.gov
+    - time.*.edu.cn
+    - time.*.apple.com
+    - ntp.*.com
+    - '*.ntp.org.cn'
+    - +.pool.ntp.org
+    - stun.*.*
+    - stun.*.*.*
+    - +.stun.*.*
+    - +.stun.*.*.*
+    - '*.msftconnecttest.com'
+    - '*.msftncsi.com'
+    - +.srv.nintendo.net
+    - +.stun.playstation.net
+    - xbox.*.microsoft.com
+    - +.push.apple.com
+
+proxy-providers:
+  Airport:
+    type: http
+    url: https://example.com/YOUR_SUBSCRIPTION_URL
+    path: ./proxy_providers/Airport.yaml
+    interval: 21600
+    proxy: DIRECT
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+    # 测试由订阅提供者执行，手动策略不会因测速结果切换。
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      timeout: 5000
+      lazy: true
+
+proxy-groups:
+  - name: 节点选择
+    type: select
+    proxies:
+      - 手动切换
+      - 自动选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
+      - 其他地区
+      - DIRECT
+  # 订阅或地区列表为空时拒绝连接，避免落到 COMPATIBLE 直连。可手动切换到其他组。
+  - name: 手动切换
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+  - name: 自动选择
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    timeout: 5000
+    tolerance: 80
+    lazy: true
+  - name: 境外DNS
+    type: select
+    proxies:
+      - 手动切换
+      - 自动选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
+      - 其他地区
+  # 没有已保存的选择时，规则下载使用订阅过滤后的首个节点，不会按测速结果切换。
+  # 若需优先香港，可在面板中将“规则下载”切到香港。保存过的选择会被恢复。
+  - name: 规则下载
+    type: select
+    proxies:
+      - 手动切换
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇸🇬 新加坡'
+      - 节点选择
+      - DIRECT
+  - name: '🇭🇰 香港'
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)🇭🇰|香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: '🇯🇵 日本'
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)🇯🇵|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: '🇺🇸 美国'
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)🇺🇸|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: '🇸🇬 新加坡'
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)🇸🇬|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: '🇹🇼 台湾'
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)🇹🇼|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: '🇰🇷 韩国'
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)🇰🇷|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 其他地区
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    exclude-filter: (?i)🇭🇰|香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)|🇯🇵|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)|🇺🇸|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)|🇸🇬|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)|🇹🇼|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)|🇰🇷|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+  - name: 国际流量
+    type: select
+    proxies:
+      - 节点选择
+      - 手动切换
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
+      - 其他地区
+  - name: 国内流量
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+  - name: 广告拦截
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+  - name: AI服务
+    type: select
+    proxies:
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇯🇵 日本'
+      - 节点选择
+      - 手动切换
+  - name: YouTube
+    type: select
+    proxies:
+      - 节点选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+  - name: 国外媒体
+    type: select
+    proxies:
+      - 节点选择
+      - 手动切换
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+      - '🇰🇷 韩国'
+      - 其他地区
+      - DIRECT
+  - name: Telegram
+    type: select
+    proxies:
+      - '🇸🇬 新加坡'
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - 节点选择
+  - name: Google
+    type: select
+    proxies:
+      - 节点选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+  - name: Google FCM
+    type: select
+    proxies:
+      - 节点选择
+      - DIRECT
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+  - name: Microsoft
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+  - name: Apple
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇺🇸 美国'
+      - '🇸🇬 新加坡'
+      - '🇹🇼 台湾'
+  - name: PayPal
+    type: select
+    proxies:
+      - '🇺🇸 美国'
+      - 节点选择
+      - '🇭🇰 香港'
+      - '🇸🇬 新加坡'
+      - DIRECT
+  - name: Steam
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - '🇭🇰 香港'
+      - '🇯🇵 日本'
+      - '🇸🇬 新加坡'
+      - '🇺🇸 美国'
+  - name: WeChat
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+
+rule-providers:
+  AdBlock:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/AdBlock.yaml
+    path: ./rule_providers/adblock.yaml
+    interval: 86400
+    proxy: 规则下载
+  AI:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
+    path: ./rule_providers/openai.yaml
+    interval: 86400
+    proxy: 规则下载
+  YouTube:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml
+    path: ./rule_providers/youtube.yaml
+    interval: 86400
+    proxy: 规则下载
+  Netflix:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix_Classical.yaml
+    path: ./rule_providers/netflix_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  Spotify:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Spotify/Spotify.yaml
+    path: ./rule_providers/spotify.yaml
+    interval: 86400
+    proxy: 规则下载
+  Telegram:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml
+    path: ./rule_providers/telegram.yaml
+    interval: 86400
+    proxy: 规则下载
+  Google:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml
+    path: ./rule_providers/google.yaml
+    interval: 86400
+    proxy: 规则下载
+  GoogleFCM:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Google%20FCM.yaml
+    path: ./rule_providers/google_fcm.yaml
+    interval: 86400
+    proxy: 规则下载
+  Microsoft:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Microsoft/Microsoft.yaml
+    path: ./rule_providers/microsoft.yaml
+    interval: 86400
+    proxy: 规则下载
+  Apple:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple_Classical.yaml
+    path: ./rule_providers/apple_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  Bilibili:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBili/BiliBili.yaml
+    path: ./rule_providers/bilibili.yaml
+    interval: 86400
+    proxy: 规则下载
+  Bahamut:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Bahamut/Bahamut.yaml
+    path: ./rule_providers/bahamut.yaml
+    interval: 86400
+    proxy: 规则下载
+  TikTok:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml
+    path: ./rule_providers/tiktok.yaml
+    interval: 86400
+    proxy: 规则下载
+  Disney:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/Disney%20Plus.yaml
+    path: ./rule_providers/disney.yaml
+    interval: 86400
+    proxy: 规则下载
+  Max:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/Max.yaml
+    path: ./rule_providers/max.yaml
+    interval: 86400
+    proxy: 规则下载
+  PayPal:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/PayPal.yaml
+    path: ./rule_providers/paypal.yaml
+    interval: 86400
+    proxy: 规则下载
+  Steam:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Steam.yaml
+    path: ./rule_providers/steam.yaml
+    interval: 86400
+    proxy: 规则下载
+  CN:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/China/China_Classical.yaml
+    path: ./rule_providers/china_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  CN_IP:
+    type: http
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ChinaIPs/ChinaIPs_IP.yaml
+    path: ./rule_providers/china_ips.yaml
+    interval: 86400
+    proxy: 规则下载
+  Proxy:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Proxy/Proxy_Classical.yaml
+    path: ./rule_providers/proxy_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  # respect-rules 开启时，让这两个 DoH 主机在规则集尚未加载时也能匹配直连。
+  - DOMAIN,dns.alidns.com,DIRECT
+  - DOMAIN,doh.pub,DIRECT
+  - RULE-SET,AdBlock,广告拦截,no-resolve
+  - DOMAIN-SUFFIX,claude.ai,AI服务
+  - DOMAIN-SUFFIX,anthropic.com,AI服务
+  - DOMAIN-SUFFIX,perplexity.ai,AI服务
+  - DOMAIN,gemini.google.com,AI服务
+  - DOMAIN,aistudio.google.com,AI服务
+  - DOMAIN,generativelanguage.googleapis.com,AI服务
+  # 业务规则先按域名或已有 IP 匹配，避免刚开始分流就为每个域名查 IP。
+  # 上游 OpenAI 还含 stripe.com、sentry.io 等共享域名。需要例外时，在 AI 规则之前添加。
+  - RULE-SET,AI,AI服务,no-resolve
+  - RULE-SET,YouTube,YouTube,no-resolve
+  - RULE-SET,Netflix,国外媒体,no-resolve
+  - RULE-SET,Disney,国外媒体
+  - RULE-SET,Max,国外媒体
+  - RULE-SET,Spotify,国外媒体,no-resolve
+  - RULE-SET,Bahamut,国外媒体
+  - RULE-SET,Bilibili,国内流量,no-resolve
+  - RULE-SET,Telegram,Telegram,no-resolve
+  - RULE-SET,GoogleFCM,Google FCM,no-resolve
+  - RULE-SET,Google,Google,no-resolve
+  - RULE-SET,Microsoft,Microsoft
+  - RULE-SET,Apple,Apple,no-resolve
+  - RULE-SET,PayPal,PayPal
+  - RULE-SET,Steam,Steam,no-resolve
+  - RULE-SET,TikTok,国际流量
+  - DOMAIN-SUFFIX,wechat.com,WeChat
+  - DOMAIN-SUFFIX,weixin.qq.com,WeChat
+  # 先按国内规则或已有的国内 IP 分流。已知海外域名随后匹配，不触发 DNS 查询。
+  - RULE-SET,CN,国内流量,no-resolve
+  - RULE-SET,CN_IP,国内流量,no-resolve
+  - RULE-SET,Proxy,国际流量,no-resolve
+  # 未命中的域名才在此处查询 IP。两次引用共用同一个规则文件。
+  - RULE-SET,CN_IP,国内流量
+  - MATCH,国际流量
+`;
+const LEGACY = String.raw`# OpenClash-Mihomo-CN V3.2
 # https://github.com/wuay-8/OpenClash-Mihomo-CN
 # 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
 # 原生内核默认仅本机访问。OpenClash 可能重写监听地址和密钥，请核对插件设置。
@@ -752,6 +1294,7 @@ rules:
   - RULE-SET,CN_IP,国内流量
   - MATCH,国际流量
 `;
+let template = CURRENT;
 const PLACEHOLDER = "https://example.com/YOUR_SUBSCRIPTION_URL";
 
 function subscriptionURL(raw) {
@@ -776,7 +1319,7 @@ function subscriptionURL(raw) {
 function buildYaml(raw) {
   const value = subscriptionURL(raw);
   const marker = "    url: " + PLACEHOLDER + "\n";
-  const lines = TEMPLATE.split(marker);
+  const lines = template.split(marker);
   if (lines.length !== 2 || !/\nproxy-providers:\n  Airport:\n    type: http\n$/.test(lines[0]))
     throw new Error("内置模板缺少唯一的订阅地址，请重新下载生成器。");
   // YAML single-quoted scalars escape a single quote by doubling it.
@@ -787,7 +1330,26 @@ function buildYaml(raw) {
 const byId = id => document.getElementById(id);
 const input = byId("subscription");
 const hint = byId("hint");
+if (!navigator.clipboard?.readText) {
+  byId("paste").hidden = true;
+  hint.textContent = "请直接在输入框中按 ⌘V、Ctrl+V 或长按粘贴。";
+}
 const initialHint = hint.textContent;
+function chooseVersion(current) {
+  const version = current ? "V3.3" : "V3.2";
+  template = current ? CURRENT : LEGACY;
+  byId("current").setAttribute("aria-pressed", String(current));
+  byId("legacy").setAttribute("aria-pressed", String(!current));
+  byId("features").textContent = current ? "DNS 分流 · 支持自动选线" : "国内双 DoH · 手动选节点";
+  byId("filename").textContent = "Clash-" + version + "-local.yaml";
+  byId("groups").textContent = current ? "26 个策略组" : "24 个策略组";
+  byId("previewTitle").textContent = version + " 模板预览";
+  document.querySelector(".version").textContent = "OpenClash-Mihomo-CN · " + version;
+  mask(true);
+  changed();
+}
+byId("current").addEventListener("click", () => chooseVersion(true));
+byId("legacy").addEventListener("click", () => chooseVersion(false));
 let revision = 0;
 
 function setHint(message = initialHint, state = "") {
@@ -895,7 +1457,7 @@ byId("clear").addEventListener("click", () => { clearLink(); input.focus(); });
 byId("generate").addEventListener("click", generate);
 byId("helpButton").addEventListener("click", () => byId("helpDialog").showModal());
 byId("preview").addEventListener("click", () => {
-  byId("source").textContent = TEMPLATE;
+  byId("source").textContent = template;
   byId("templateDialog").showModal();
   byId("source").scrollTop = 0;
 });
