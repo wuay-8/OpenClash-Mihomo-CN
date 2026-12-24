@@ -1,0 +1,478 @@
+# OpenClash-Mihomo-CN V3.2
+# https://github.com/wuay-8/OpenClash-Mihomo-CN
+# 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
+# 原生内核默认仅本机访问。OpenClash 可能重写监听地址和密钥，请核对插件设置。
+# 如需共享代理或 DNS，仅向受信网段开放所需端口。
+mixed-port: 7890
+allow-lan: false
+bind-address: '127.0.0.1'
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: 'off'
+external-controller: 127.0.0.1:9090
+# 控制接口默认仅本机可访问。请在本地添加 secret 并使用独立的随机密钥。
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+geo-auto-update: false
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports:
+        - 80
+        - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+        - 443
+        - 8443
+    QUIC:
+      ports:
+        - 443
+        - 8443
+  skip-domain:
+    - +.push.apple.com
+
+dns:
+  enable: true
+  listen: 127.0.0.1:7874
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  use-system-hosts: false
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - +.local
+    - +.home.arpa
+    - localhost.ptlogin2.qq.com
+    - time.*.com
+    - time.*.gov
+    - time.*.edu.cn
+    - time.*.apple.com
+    - ntp.*.com
+    - '*.ntp.org.cn'
+    - +.pool.ntp.org
+    - stun.*.*
+    - stun.*.*.*
+    - +.stun.*.*
+    - +.stun.*.*.*
+    - '*.msftconnecttest.com'
+    - '*.msftncsi.com'
+    - +.srv.nintendo.net
+    - +.stun.playstation.net
+    - xbox.*.microsoft.com
+    - +.push.apple.com
+
+proxy-providers:
+  Airport:
+    type: http
+    url: https://example.com/YOUR_SUBSCRIPTION_URL
+    path: ./proxy_providers/Airport.yaml
+    interval: 21600
+    proxy: DIRECT
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+
+proxy-groups:
+  - name: 节点选择
+    type: select
+    proxies:
+      - 手动切换
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+      - 韩国
+      - 其他地区
+      - DIRECT
+  # 订阅或地区列表为空时拒绝连接，避免落到 COMPATIBLE 直连。可手动切换到其他组。
+  - name: 手动切换
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+  # 没有已保存的选择时，规则下载使用订阅过滤后的首个节点，不检测连通性。
+  # 若需优先香港，可在面板中将“规则下载”切到香港。保存过的选择会被恢复。
+  - name: 规则下载
+    type: select
+    proxies:
+      - 手动切换
+      - 香港
+      - 日本
+      - 新加坡
+      - 节点选择
+      - DIRECT
+  - name: 香港
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 日本
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 美国
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 新加坡
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 台湾
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 韩国
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: (?i)韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+  - name: 其他地区
+    type: select
+    empty-fallback: REJECT
+    use:
+      - Airport
+    exclude-filter: (?i)香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
+  - name: 国际流量
+    type: select
+    proxies:
+      - 节点选择
+      - 手动切换
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+      - 韩国
+      - 其他地区
+  - name: 国内流量
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+  - name: 广告拦截
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+  - name: AI服务
+    type: select
+    proxies:
+      - 美国
+      - 新加坡
+      - 日本
+      - 节点选择
+      - 手动切换
+  - name: YouTube
+    type: select
+    proxies:
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+  - name: 国外媒体
+    type: select
+    proxies:
+      - 节点选择
+      - 手动切换
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+      - 韩国
+      - 其他地区
+      - DIRECT
+  - name: Telegram
+    type: select
+    proxies:
+      - 新加坡
+      - 香港
+      - 日本
+      - 美国
+      - 节点选择
+  - name: Google
+    type: select
+    proxies:
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+  - name: Google FCM
+    type: select
+    proxies:
+      - 节点选择
+      - DIRECT
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+  - name: Microsoft
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+  - name: Apple
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - 香港
+      - 日本
+      - 美国
+      - 新加坡
+      - 台湾
+  - name: PayPal
+    type: select
+    proxies:
+      - 美国
+      - 节点选择
+      - 香港
+      - 新加坡
+      - DIRECT
+  - name: Steam
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+      - 香港
+      - 日本
+      - 新加坡
+      - 美国
+  - name: WeChat
+    type: select
+    proxies:
+      - DIRECT
+      - 节点选择
+
+rule-providers:
+  AdBlock:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/AdBlock.yaml
+    path: ./rule_providers/adblock.yaml
+    interval: 86400
+    proxy: 规则下载
+  AI:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
+    path: ./rule_providers/openai.yaml
+    interval: 86400
+    proxy: 规则下载
+  YouTube:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml
+    path: ./rule_providers/youtube.yaml
+    interval: 86400
+    proxy: 规则下载
+  Netflix:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix_Classical.yaml
+    path: ./rule_providers/netflix_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  Spotify:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Spotify/Spotify.yaml
+    path: ./rule_providers/spotify.yaml
+    interval: 86400
+    proxy: 规则下载
+  Telegram:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml
+    path: ./rule_providers/telegram.yaml
+    interval: 86400
+    proxy: 规则下载
+  Google:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml
+    path: ./rule_providers/google.yaml
+    interval: 86400
+    proxy: 规则下载
+  GoogleFCM:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Google%20FCM.yaml
+    path: ./rule_providers/google_fcm.yaml
+    interval: 86400
+    proxy: 规则下载
+  Microsoft:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Microsoft/Microsoft.yaml
+    path: ./rule_providers/microsoft.yaml
+    interval: 86400
+    proxy: 规则下载
+  Apple:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple_Classical.yaml
+    path: ./rule_providers/apple_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  Bilibili:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBili/BiliBili.yaml
+    path: ./rule_providers/bilibili.yaml
+    interval: 86400
+    proxy: 规则下载
+  Bahamut:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Bahamut/Bahamut.yaml
+    path: ./rule_providers/bahamut.yaml
+    interval: 86400
+    proxy: 规则下载
+  TikTok:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml
+    path: ./rule_providers/tiktok.yaml
+    interval: 86400
+    proxy: 规则下载
+  Disney:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/Disney%20Plus.yaml
+    path: ./rule_providers/disney.yaml
+    interval: 86400
+    proxy: 规则下载
+  Max:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Media/Max.yaml
+    path: ./rule_providers/max.yaml
+    interval: 86400
+    proxy: 规则下载
+  PayPal:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/PayPal.yaml
+    path: ./rule_providers/paypal.yaml
+    interval: 86400
+    proxy: 规则下载
+  Steam:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/dler-io/Rules/main/Clash/Provider/Steam.yaml
+    path: ./rule_providers/steam.yaml
+    interval: 86400
+    proxy: 规则下载
+  CN:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/China/China_Classical.yaml
+    path: ./rule_providers/china_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+  CN_IP:
+    type: http
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ChinaIPs/ChinaIPs_IP.yaml
+    path: ./rule_providers/china_ips.yaml
+    interval: 86400
+    proxy: 规则下载
+  Proxy:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Proxy/Proxy_Classical.yaml
+    path: ./rule_providers/proxy_classical.yaml
+    interval: 86400
+    proxy: 规则下载
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  # respect-rules 开启时，让这两个 DoH 主机在规则集尚未加载时也能匹配直连。
+  - DOMAIN,dns.alidns.com,DIRECT
+  - DOMAIN,doh.pub,DIRECT
+  - RULE-SET,AdBlock,广告拦截,no-resolve
+  - DOMAIN-SUFFIX,claude.ai,AI服务
+  - DOMAIN-SUFFIX,anthropic.com,AI服务
+  - DOMAIN-SUFFIX,perplexity.ai,AI服务
+  - DOMAIN,gemini.google.com,AI服务
+  - DOMAIN,aistudio.google.com,AI服务
+  - DOMAIN,generativelanguage.googleapis.com,AI服务
+  # 业务规则先按域名或已有 IP 匹配，避免刚开始分流就为每个域名查 IP。
+  # 上游 OpenAI 还含 stripe.com、sentry.io 等共享域名。需要例外时，在 AI 规则之前添加。
+  - RULE-SET,AI,AI服务,no-resolve
+  - RULE-SET,YouTube,YouTube,no-resolve
+  - RULE-SET,Netflix,国外媒体,no-resolve
+  - RULE-SET,Disney,国外媒体
+  - RULE-SET,Max,国外媒体
+  - RULE-SET,Spotify,国外媒体,no-resolve
+  - RULE-SET,Bahamut,国外媒体
+  - RULE-SET,Bilibili,国内流量,no-resolve
+  - RULE-SET,Telegram,Telegram,no-resolve
+  - RULE-SET,GoogleFCM,Google FCM,no-resolve
+  - RULE-SET,Google,Google,no-resolve
+  - RULE-SET,Microsoft,Microsoft
+  - RULE-SET,Apple,Apple,no-resolve
+  - RULE-SET,PayPal,PayPal
+  - RULE-SET,Steam,Steam,no-resolve
+  - RULE-SET,TikTok,国际流量
+  - DOMAIN-SUFFIX,wechat.com,WeChat
+  - DOMAIN-SUFFIX,weixin.qq.com,WeChat
+  # 先按国内规则或已有的国内 IP 分流。已知海外域名随后匹配，不触发 DNS 查询。
+  - RULE-SET,CN,国内流量,no-resolve
+  - RULE-SET,CN_IP,国内流量,no-resolve
+  - RULE-SET,Proxy,国际流量,no-resolve
+  # 未命中的域名才在此处查询 IP。两次引用共用同一个规则文件。
+  - RULE-SET,CN_IP,国内流量
+  - MATCH,国际流量

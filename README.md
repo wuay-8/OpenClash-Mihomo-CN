@@ -1,451 +1,98 @@
 # OpenClash-Mihomo-CN
 
-一份面向中国大陆网络环境的 Clash / Mihomo 配置模板。
+面向中国大陆网络环境的 OpenClash / Mihomo 配置模板。**当前版本为 V3.2**，使用手动选节点、Fake-IP DNS 和 20 个远程 YAML 规则集。
 
-当前版本：**V3.1.2**
+| 使用方式 | 配置文件 | 下载地址 |
+| --- | --- | --- |
+| 跟随仓库后续更新 | [Clash.yaml](./Clash.yaml) | [固定入口 Raw](https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash.yaml) |
+| 保留 V3.2 的配置 | [Clash-V3.2.yaml](./Clash-V3.2.yaml) | [V3.2 Raw](https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash-V3.2.yaml) |
 
-主要兼容：
+两个文件当前内容相同。版本文件固定的是配置，引用的第三方规则集仍会更新。
 
-- OpenClash
-- Mihomo
-- Stash
-- 塔台配置转换
+> [!IMPORTANT]
+> 公开模板不含节点。请在本地将 `proxy-providers → Airport → url` 中的 `https://example.com/YOUR_SUBSCRIPTION_URL` 完整替换为自己的 Clash / Mihomo 订阅地址。
+> 请勿把真实订阅、Token、UUID、密码或私钥提交到公开仓库。
 
-项目目标：
+## 快速开始
 
-- 中国大陆冷启动
-- 稳定可靠
-- 跨客户端兼容
-- 清晰的节点分组
-- 常用服务分流
-- Fake-IP DNS
-- Rule Provider 管理
-- 后续维护方便
----
-### V3.1.2
+1. 下载上表中的 YAML，在本地副本中填写订阅地址。订阅通过 `DIRECT` 获取，首次启动前请确认它可以直连。
+2. **OpenClash** 用户可将修改后的文件上传到「配置管理」，选择该配置并启用。**原生 Mihomo** 用户可用 `mihomo -t -f Clash-V3.2.yaml` 检查文件，再用 `mihomo -f Clash-V3.2.yaml` 启动。使用其他文件名时相应替换。
+3. 打开面板，在「手动切换」中选择可用节点，确认「规则下载」的实际选择。检查 20 个规则集是否加载成功。
+4. 检查「AI服务」「PayPal」「Telegram」的默认地区。没有对应节点时，改选「节点选择」或其他可用地区。
 
-  - 规则下载默认香港
+使用固定入口自动更新时，请通过本地覆写或转换流程填入订阅。直接更新公开模板会覆盖手工填写的地址。若当前网络无法访问 GitHub Raw，可先在能访问的设备上下载模板再导入。
 
-### V3.1.1
+### 塔台 / Stash
 
-  - Rule Provider 改 Raw GitHub
-  - 规则下载增加地区备用
+可将模板导入塔台，添加自己的订阅后再生成 Stash 配置。V3.2 继续使用 `classical` 和 `ipcidr` 格式的 YAML 规则集，避免转换时需要展开 MRS 文件。请检查生成结果中的节点、地区筛选和规则集，并确认客户端支持 `empty-fallback` 及 `RULE-SET` 的 `no-resolve` 参数。
 
----
-### V3.1
+## 从 V3.1.2 升级
 
-- 删除英国、德国、法国独立分组
-- Telegram 增加节点选择
-- 优化其他地区逻辑
-- 流量/到期/套餐提示节点全局剔除
-- 其他地区仅显示未分类国家节点
+先备份正在使用的本地配置。旧版地址会继续提供原版本，需要升级时请选择上方的 V3.2 文件或固定入口。回退时可直接启用本地备份，或下载下方对应的历史版本后重新填写订阅。
 
----
+| 变更 | 升级后需要注意 |
+| --- | --- |
+| 规则下载 | 首次默认跟随「手动切换」，使用过滤后的首个节点。习惯香港线路可手动选「香港」。已保存的选择可能优先恢复。 |
+| 地区筛选 | 支持 `HK01`、`JP_02`、`US03`、`SG01` 等命名，同步更新「其他地区」。 |
+| 空组处理 | 「手动切换」和地区组为空时使用 `empty-fallback: REJECT`，避免意外直连。节点存在但超时仍需手动切换。 |
+| 规则覆盖 | China、Apple、Netflix、Proxy 改用完整的 `_Classical.yaml`，分别使用新缓存路径。首次升级需重新下载这四份文件。 |
+| DNS 与分流 | 业务规则优先匹配域名和已有 IP，减少提前解析。补充 Google AI Studio 和 Gemini API 的精确域名规则。 |
+| 监听范围 | 原生 Mihomo 默认仅本机访问代理、DNS 和控制接口。共享给局域网设备前请看下方说明。 |
 
-## V3 特点
+### 监听与密钥
 
-- 无自动测速策略组
-- 无 Emoji 策略组名称
-- 无 MRS Rule Provider
-- 使用普通 YAML / classical / ipcidr 规则
-- 中国大陆冷启动
-- Fake-IP DNS
-- Sniffer
-- 精确地区节点筛选
-- 自动排除流量 / 到期 / 套餐提示节点
-- OpenClash / Mihomo / Stash / 塔台兼容
+原生模板默认关闭 `allow-lan`，混合代理端口为 `7890`，DNS 监听 `127.0.0.1:7874`，控制接口监听 `127.0.0.1:9090`。**公开模板未预设控制密钥**，请在本地配置顶层 `secret`，使用独立的随机值。
 
----
+- 需要局域网设备使用代理时，调整 `allow-lan` 和 `bind-address`，通过 `lan-allowed-ips` 或防火墙限制来源。需要共享 DNS 时另行调整 `dns.listen`。
+- OpenClash 可能按插件设置覆写监听地址、密钥和 DNS 参数。请核对面板密码、运行配置和防火墙，避免将控制接口暴露到公网。
 
-## 配置文件
+## 节点和分流
 
-当前 V3 配置文件：
+机场订阅每 6 小时更新一次，规则集每 24 小时更新一次。所有策略组均为手动选择，不启用定时测速。节点超时时需手动换线。
 
-`Clash-V3.yaml`
+地区组包括香港、日本、美国、新加坡、台湾、韩国。其余节点归入「其他地区」。订阅会过滤常见的流量、到期、套餐、重置等提示条目。
 
-Raw 地址：
+| 策略组 | 没有已保存选择时的默认出口 |
+| --- | --- |
+| 节点选择、规则下载 | 手动切换 |
+| 国际流量、YouTube、国外媒体、Google、Google FCM | 节点选择 |
+| AI服务、PayPal | 美国 |
+| Telegram | 新加坡 |
+| 国内流量、Microsoft、Apple、Steam、WeChat | DIRECT |
+| 广告拦截 | REJECT |
 
-`https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash-V3.yaml`
+- AI服务覆盖 OpenAI、Claude、Perplexity、Gemini、Google AI Studio 和 Gemini API。[上游 OpenAI 规则](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/OpenAI/OpenAI.yaml) 还包含 `stripe.com`、`sentry.io` 等共享域名。如需单独分流，可在 AI 规则之前添加例外。
+- Netflix、Disney+、Max、Spotify 和 Bahamut 使用「国外媒体」，Bilibili 使用「国内流量」，TikTok 使用「国际流量」。
+- DNS 使用 Fake-IP，地址池为 `198.18.0.1/16`。阿里 DNS 和 DNSPod 提供 DoH 解析。开启 HTTP、TLS、QUIC 嗅探，跳过苹果推送域名。
+- 业务规则之后，先检查 CN 和已有的国内 IP，再检查 Proxy。剩余域名可在第二次匹配 CN_IP 时解析 IP，最后由「国际流量」接管。两次匹配共用一个 CN_IP 规则集。
 
----
+## 常见问题
 
-## 中国大陆冷启动
+**规则集为空或更新失败怎么办？**
 
-机场订阅默认通过 `DIRECT` 获取。
+先确认 Airport 已加载真实节点，再检查「规则下载」所选节点能否访问 `raw.githubusercontent.com`。更换节点后手动刷新失败的规则集。若从旧版本升级，检查面板是否恢复了上次保存的地区。
 
-核心结构：
+**关闭 GEO 自动更新后，为什么仍有 ASN 下载日志？**
 
-`proxy-providers -> Airport -> proxy: DIRECT`
+部分上游规则包含 `IP-ASN`。首次使用时若缺少 `ASN.mmdb`，内核仍可能尝试下载。请检查日志与数据库文件。
 
-启动流程：
+**V3.2 做过哪些验证？**
 
-中国大陆网络  
-↓  
-DIRECT 获取机场订阅  
-↓  
-加载代理节点  
-↓  
-建立代理能力  
-↓  
-下载规则  
-↓  
-正常分流
+使用 Mihomo v1.19.35 检查两个 YAML 文件，在本地模拟环境中验证了 20 个规则集加载、3 种空缓存启动场景和 33 个域名或 IP 分流样例。测试使用模拟订阅和本地数据库，未连接真实机场，也未在 OpenClash 路由器、塔台或 Stash 上实机验证。
 
-这样可以降低首次启动时因为海外网络不可达而导致配置无法正常加载的概率。
+## 历史版本
 
----
+| 版本 | 主要变更 |
+| --- | --- |
+| [V3.1.2](./Clash-V3.1.2.yaml) | 规则下载默认香港 |
+| V3.1.1 | 规则地址改为 GitHub Raw，增加规则下载的地区选项 |
+| [V3.1](./Clash-V3.1.yaml) | 精简地区组，调整 Telegram 选项，过滤订阅提示节点 |
+| [V3](./Clash-V3.yaml) | 使用纯文字分组和 YAML 规则集，调整冷启动和 Fake-IP 配置 |
+| [V2.2.1](./Clash-V2.2.1.yaml) | 修复地区误匹配和提示节点问题 |
+| [V2.2](./Clash-V2.2.yaml) | 改善塔台生成 Stash 配置时的规则转换 |
+| [V2.1](./Clash-V2.1.yaml) | 移除自动测速组 |
+| [V2](./Clash-V2.yaml) | 引入 Provider 架构 |
 
-## 节点策略组
+## 规则来源与参考
 
-V3 使用纯文字策略组名称。
-
-主要节点组：
-
-- 节点选择
-- 手动切换
-- 规则下载
-- 香港
-- 日本
-- 美国
-- 新加坡
-- 台湾
-- 韩国
-- 英国
-- 德国
-- 法国
-- 其他地区
-
-所有地区组均为手动选择。
-
-V3 不提供自动测速组。
-
----
-
-## 业务分流
-
-当前包含：
-
-- 国际流量
-- 国内流量
-- 广告拦截
-- AI服务
-- YouTube
-- 国外媒体
-- Telegram
-- Google
-- Google FCM
-- Microsoft
-- Apple
-- PayPal
-- Steam
-- WeChat
-
----
-
-## AI 服务
-
-主要覆盖：
-
-- OpenAI
-- ChatGPT
-- Claude
-- Anthropic
-- Gemini
-- Perplexity
-
-建议优先使用美国、新加坡、日本节点。
-
----
-
-## 流媒体
-
-主要覆盖：
-
-- YouTube
-- Netflix
-- Disney+
-- Max
-- Spotify
-- Bahamut
-- Bilibili
-- TikTok
-
----
-
-## Rule Provider
-
-V3 当前包含 20 个 Rule Provider：
-
-- AdBlock
-- AI
-- YouTube
-- Netflix
-- Spotify
-- Telegram
-- Google
-- GoogleFCM
-- Microsoft
-- Apple
-- Bilibili
-- Bahamut
-- TikTok
-- Disney
-- Max
-- PayPal
-- Steam
-- CN
-- CN_IP
-- Proxy
-
----
-
-## 为什么 V3 不使用 MRS
-
-早期版本使用过 Mihomo MRS Rule Provider。
-
-实际测试发现，在：
-
-塔台  
-↓  
-生成 Stash 配置
-
-这个流程中，部分 MRS 规则无法正常展开。
-
-因此 V3 改为：
-
-- 普通 YAML
-- classical
-- ipcidr
-
-这样可以提高 OpenClash、Mihomo、Stash 和塔台之间的兼容性。
-
----
-
-## 国内分流
-
-国内流量主要通过：
-
-- CN
-- CN_IP
-
-进行分流。
-
-V3 主规则不依赖 `GEOIP,CN`。
-
-同时关闭：
-
-`geo-auto-update: false`
-
-这样可以减少对 `country.mmdb` 和 GeoIP 数据的依赖。
-
----
-
-## DNS
-
-V3 使用 Fake-IP。
-
-核心设置：
-
-`enhanced-mode: fake-ip`
-
-`fake-ip-range: 198.18.0.1/16`
-
-基础 DNS：
-
-- 223.5.5.5
-- 119.29.29.29
-
-DoH：
-
-- https://dns.alidns.com/dns-query
-- https://doh.pub/dns-query
-
----
-
-## Sniffer
-
-V3 启用：
-
-- HTTP
-- TLS
-- QUIC
-
-用于提高透明代理和 Fake-IP 环境下的域名识别能力。
-
----
-
-## 地区节点筛选
-
-V3 会自动识别：
-
-- 香港 / Hong Kong / HK
-- 日本 / Japan / JP
-- 美国 / United States / US / USA
-- 新加坡 / Singapore / SG
-- 台湾 / Taiwan / TW
-- 韩国 / Korea / KR
-- 英国 / United Kingdom / UK / GB
-- 德国 / Germany / DE
-- 法国 / France / FR
-
-同时排除：
-
-- Traffic
-- Expire
-- 流量
-- 剩余
-- 到期
-- 套餐
-- 重置
-
-避免机场提示节点进入地区分组。
-
----
-
-## OpenClash 使用
-
-进入：
-
-OpenClash  
-→ 配置订阅  
-→ 添加
-
-填写：
-
-`https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash-V3.yaml`
-
-然后：
-
-保存配置  
-→ 更新配置  
-→ 启用配置  
-→ 重启 OpenClash
-
----
-
-## 塔台 / Stash 使用
-
-推荐流程：
-
-Clash-V3.yaml  
-↓  
-塔台  
-↓  
-添加机场订阅  
-↓  
-生成配置  
-↓  
-导入 Stash
-
-V3 已针对这个流程做兼容优化。
-
----
-
-## 使用前必须修改
-
-默认机场地址：
-
-`https://example.com/YOUR_SUBSCRIPTION_URL`
-
-只是占位符。
-
-实际使用时需要替换为自己的 Clash / Mihomo 机场订阅地址。
-
----
-
-## 安全提醒
-
-本仓库为 Public。
-
-请不要提交：
-
-- 真实机场订阅地址
-- Token
-- UUID
-- 密码
-- 私钥
-- API Key
-- Cookie
-
-机场订阅地址通常本身就相当于账号凭证。
-
-公开版本建议始终保留占位地址：
-
-`https://example.com/YOUR_SUBSCRIPTION_URL`
-
-真实订阅地址请在本地配置。
-
----
-
-## 推荐仓库结构
-
-- Clash.yaml
-- Clash-V2.1.yaml
-- Clash-V2.2.yaml
-- Clash-V2.2.1.yaml
-- Clash-V3.yaml
-- README.md
-
----
-
-## 稳定版入口
-
-建议 V3 测试稳定后，将 `Clash-V3.yaml` 的内容同步到：
-
-`Clash.yaml`
-
-这样长期可以使用固定地址：
-
-`https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash.yaml`
-
-以后升级 V4、V5 时，只需要更新 `Clash.yaml` 内容，不需要修改客户端订阅地址。
-
----
-
-## 版本记录
-
-### V3
-
-- 移除 Emoji
-- 移除自动测速策略组
-- 移除 MRS
-- 改用普通 YAML Rule Provider
-- 优化 Stash / 塔台兼容
-- 优化 Fake-IP DNS
-- 优化中国大陆冷启动
-- 优化地区节点筛选
-- 修复地区缩写误匹配
-- 排除流量和到期提示节点
-
-### V2.2.1
-
-修复地区节点误匹配和提示节点问题。
-
-### V2.2
-
-解决塔台生成 Stash 配置时 MRS 规则无法正常展开的问题。
-
-### V2.1
-
-移除自动测速分组。
-
-### V2
-
-Provider 架构初始版本。
-
----
-
-## 说明
-
-本项目主要用于个人网络配置研究、学习与维护。
-
-不同机场节点名称、OpenClash 版本、Mihomo 内核版本、Stash 版本和网络环境可能存在差异。
-
-如果出现：
-
-- 节点分类错误
-- Rule Provider 下载失败
-- DNS 异常
-- Fake-IP 兼容问题
-
-需要根据实际环境进一步调整。
+[blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script/tree/master/rule/Clash) · [dler-io/Rules](https://github.com/dler-io/Rules/tree/main/Clash/Provider) · [Mihomo 策略组](https://wiki.metacubex.one/config/proxy-groups/) · [Mihomo 路由规则](https://wiki.metacubex.one/config/rules/) · [OpenClash](https://github.com/vernesong/OpenClash)
