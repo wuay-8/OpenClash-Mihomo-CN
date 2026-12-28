@@ -1,10 +1,28 @@
 # OpenClash-Mihomo-CN
 
-面向中国大陆网络环境的 OpenClash / Mihomo 配置模板。**当前版本为 V3.3**，默认手动选节点，支持按延迟自动选线。内置 26 个策略组、Fake-IP 分流 DNS 和 20 个远程 YAML 规则集。
+**当前版本为 V4.0 智能分流**。提供 OpenClash / Mihomo、Shadowrocket 和 Quantumult X 三份原生模板，采用标准预设。所有模板均需在本地填入自己的订阅或节点。
 
-## 本地配置生成器
+## V4.0 快速开始
 
-[**最新版生成器**](./generator.html) · [上一版（仅远程订阅）](./generator-classic.html) · [早期双模板版](./generator-V3.3.html) · [V3.2 原版](./generator-V3.2.html)
+| 客户端 | 下载模板 | 导入前的操作 |
+| --- | --- | --- |
+| OpenClash / Mihomo | [Clash-V4.0.yaml](./Clash-V4.0.yaml) · [Raw](https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash-V4.0.yaml) | 替换 `proxy-providers → Airport → url`，默认每 6 小时更新节点。 |
+| Shadowrocket | [Shadowrocket-V4.0.conf](./Shadowrocket-V4.0.conf) | 在 `[Proxy]` 填入自己的 Trojan 节点，启用配置并将全局路由设为「配置」。 |
+| Quantumult X | [Quantumult-X-V4.0.conf](./Quantumult-X-V4.0.conf) | 在 `[server_local]` 填入自己的 Trojan 节点，启用分流模式。 |
+
+两份 `.conf` 的七个示例节点均使用无效域名。请按地区替换地址、端口、密码和服务商要求的 TLS 参数。保留原名称或同步修改策略组中的引用，删除未使用的示例节点及对应引用。文件内的节点需要手动更新。请勿公开填入凭据后的文件。
+
+### 默认分流
+
+- **AI 出口**　ChatGPT / OpenAI、Claude、Gemini 等默认走「AI 固定出口」，优先使用美国同区备用。故障切换可能改变出口 IP。没有美国节点时，请为各应用改选可用地区。
+- **地区优选**　Clash 模板包含 50 个策略组，按节点名称识别地区。默认测速间隔 15 分钟，可在地区组里手动指定节点。首次使用请核对地区匹配、境外 DNS 和规则下载出口。
+- **应用分组**　GitHub、软件仓库、Docker、Discord、Telegram、YouTube 等可以分别调整出口。各客户端使用自身的规则格式与测速方式。
+
+## 本地配置生成器（V3.3 / V3.2）
+
+公开生成器仍使用旧版模板。要使用 V4.0，请直接下载上表文件。
+
+[**V3.3 生成器**](./generator.html) · [上一版（仅远程订阅）](./generator-classic.html) · [早期双模板版](./generator-V3.3.html) · [V3.2 原版](./generator-V3.2.html)
 
 在 GitHub 文件页点击 **Download raw file**（向下箭头），把 `generator.html` 保存到本地，用浏览器打开。单文件包含 V3.3 和 V3.2 两套模板，默认使用 V3.3。每次使用一条订阅或一份文件。
 
@@ -52,10 +70,10 @@
 | 跟随仓库后续更新 | [Clash.yaml](./Clash.yaml) | [固定入口 Raw](https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash.yaml) |
 | 保留 V3.3 的配置 | [Clash-V3.3.yaml](./Clash-V3.3.yaml) | [V3.3 Raw](https://raw.githubusercontent.com/wuay-8/OpenClash-Mihomo-CN/main/Clash-V3.3.yaml) |
 
-固定入口和 V3.3 文件当前内容相同。版本文件固定的是配置，引用的第三方规则集仍会更新。
+固定入口和 V4.0 文件当前内容相同。版本文件固定的是配置，引用的第三方规则集仍会更新。
 
 > [!IMPORTANT]
-> 公开模板不含节点。请在本地将 `proxy-providers → Airport → url` 中的 `https://example.com/YOUR_SUBSCRIPTION_URL` 完整替换为自己的 Clash / Mihomo 订阅地址。
+> 公开 YAML 模板不含节点。请在本地将 `proxy-providers → Airport → url` 中的 `https://example.com/YOUR_SUBSCRIPTION_URL` 完整替换为自己的 Clash / Mihomo 订阅地址。
 > 请勿把真实订阅、Token、UUID、密码或私钥提交到公开仓库。
 
 ## 导入配置
@@ -67,8 +85,8 @@
 
 首次启用后，请在面板中完成以下检查。
 
-1. 打开「手动切换」选择可用节点，确认「规则下载」的实际选择。V3.3 还需检查「境外DNS」。检查 20 个规则集是否加载成功。
-2. 检查「AI服务」「PayPal」「Telegram」的默认地区。没有对应节点时，改选「节点选择」或其他可用地区。
+1. 打开「手动切换」选择可用节点，确认「规则下载」的实际选择。V4.0 和 V3.3 还需检查「境外DNS」。检查 20 个规则集是否加载成功。
+2. 检查「AI 固定出口」（V3.3 为「AI服务」）「PayPal」「Telegram」的默认地区。没有对应节点时，改选「节点选择」或其他可用地区。
 
 使用固定入口自动更新时，请通过本地覆写或转换流程填入订阅。直接更新公开模板会覆盖手工填写的地址。若当前网络无法访问 GitHub Raw，可先在能访问的设备上下载模板再导入。
 
@@ -76,7 +94,7 @@
 
 可将模板导入塔台，添加自己的订阅后再生成 Stash 配置。V3.3 继续使用 `classical` 和 `ipcidr` 格式的 YAML 规则集，避免转换时需要展开 MRS 文件。转换工具可能重写 DNS 或展开节点和规则。导出后请核对 DNS、地区筛选、测速、空组回退和分流顺序。若转换器无法识别带旗帜的组名或 DNS 策略，先尝试 V3.2。导出文件可能含每个节点的密码，请勿公开。
 
-## 从 V3.2 升级
+## 从 V3.2 升级到 V3.3
 
 先备份原配置，再用新版生成器重新生成文件并导入。旧配置不会自动获得新模板，内置节点也需重新导入。要回退，可启用备份，或使用 [V3.2 模板](./Clash-V3.2.yaml) 或 [原版生成器](./generator-V3.2.html) 重新填入订阅。
 
@@ -107,7 +125,7 @@ Fake-IP 和代理端解析会影响实际查询次数。DNS 服务器的选择�
 - 需要局域网设备使用代理时，调整 `allow-lan` 和 `bind-address`，通过 `lan-allowed-ips` 或防火墙限制来源。需要共享 DNS 时另行调整 `dns.listen`。
 - OpenClash 可能按插件设置覆写监听地址、密钥和 DNS 参数。请核对面板密码、运行配置和防火墙，避免将控制接口暴露到公网。
 
-## 节点和分流
+## V3.3 节点和分流
 
 远程订阅默认每 6 小时直连更新一次，内置节点不自动更新。所有模式下，规则集每 24 小时通过「规则下载」所选线路更新一次。没有已保存的选择时，「手动切换」使用过滤后的首个节点。
 
@@ -129,7 +147,7 @@ Fake-IP 和代理端解析会影响实际查询次数。DNS 服务器的选择�
 - DNS 使用 Fake-IP，地址池为 `198.18.0.1/16`。保留 22 条 Fake-IP 排除项。开启 HTTP、TLS、QUIC 嗅探，跳过苹果推送域名。
 - 业务规则之后，先检查 CN 和已有的国内 IP，再检查 Proxy。剩余域名可在第二次匹配 CN_IP 时解析 IP，最后由「国际流量」接管。两次匹配共用一个 CN_IP 规则集。
 
-## 常见问题
+## V3.3 常见问题
 
 **规则集为空或更新失败怎么办？**
 

@@ -1,4 +1,4 @@
-# OpenClash-Mihomo-CN V3.3
+# OpenClash-Mihomo-CN V4.0
 # https://github.com/wuay-8/OpenClash-Mihomo-CN
 # 先在本地替换 proxy-providers → Airport → url 的完整网址。切勿公开真实订阅或密钥。
 # 原生内核默认仅本机访问。OpenClash 可能重写监听地址和密钥，请核对插件设置。
@@ -97,6 +97,7 @@ dns:
     - xbox.*.microsoft.com
     - +.push.apple.com
 
+# 远程订阅保留动态地区筛选。空地区组拒绝连接，可在面板切换出口。
 proxy-providers:
   Airport:
     type: http
@@ -104,235 +105,712 @@ proxy-providers:
     path: ./proxy_providers/Airport.yaml
     interval: 21600
     proxy: DIRECT
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
+    exclude-filter: "(?i)剩[余餘]|[余餘]量[：:]|到\\s*期|[过過]期|截止日期|有效(期|至|[时時][长長])|失效(日期|[时時][间間])|已失效|流量\\s*([:：=0-9０-９]|[余餘][额額]|信息|[讯訊]息|剩|已|不足|用[尽盡]|耗[尽盡]|超|重|刷新|[统統][计計]|[总總]量|消耗|使用|明[细細]|[结結]算|[额額]度|[资資][讯訊]|[预預]警|[说說]明)|(已用|已使用|用掉|可用|[总總]|本月|每月|[订訂][阅閱]|消耗|[购購][买買]|[计計][费費])\\s*流量|套餐|重置|重[设設](日期|[时時][间間])|[续續][费費]|[订訂][阅閱](更新|[链鏈]接|地址|失效|[说說]明)|[请請](更新|刷新|更[换換])[订訂][阅閱]|公告|[温溫]馨提示|(^|[^a-z0-9])traffic\\s*[0-9]|\\b(traffic|data|bandwidth)\\s*(left\\b|remain|used\\b|usage\\b|reset|balance|limit\\b|quota|[:：=])|\\b(remaining|unused|used|total|available)\\s+(traffic|bandwidth|data|quota)\\b|\\b(days? left|data usage|quota|(expires?|expired|expiry|expiration)([ _-]?(date|time))?|valid (until|through)|next reset|reset (date|time)|billing cycle)\\b|(已用|可用|[总總]量|\\b(remaining|used|balance|left))[\\s:：=]{0,12}[0-9.]{1,16}\\s*[kmgt]i?b?\\b|[0-9]\\s*[kmgt]i?b?\\s*[/／]\\s*[0-9.]{1,16}\\s*[kmgt]i?b?\\b|官\\s*(方\\s*)?[网網站]|[网網][址站]|[备備]用域名|永久地址|官方地址|[备備]用地址|[发發]布[页頁]|https?:\\/\\/|www\\.|\\bt\\.me\\/|客\\s*服|售[后後]|工[单單]|[联聯][系繫](我[们們]|方式|官方)|官方(群|[频頻]道|社[区區]|通知)|[电電][报報](群|[频頻]道)|[联聯][系繫]\\s*(tg|qq|telegram)\\b|[用客][户戶]群|群[组組]|[加进進]群|\\b(telegram|tg|qq)\\s*(群|[频頻]道|[:：@])|\\b(official[ _-]+(site|website|channel|group)|website|customer[ _-]+(service|support|care)|contact us|help ?desk|announcement)\\b|\\bsupport\\s*([:：=@]|group\\b|chat\\b|https?:)|^[^a-z0-9一-龥]{0,16}(流量|traffic|support|客服|[频頻]道|通知|reset|remaining|[订訂][阅閱]信息)\\s*$"
     # 测试由订阅提供者执行，手动策略不会因测速结果切换。
     health-check:
       enable: true
       url: https://www.gstatic.com/generate_204
-      interval: 600
+      interval: 900
       timeout: 5000
       lazy: true
 
 proxy-groups:
-  - name: 节点选择
+  - name: "节点选择"
     type: select
     proxies:
-      - 手动切换
-      - 自动选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-      - '🇰🇷 韩国'
-      - 其他地区
-      - DIRECT
-  # 订阅或地区列表为空时拒绝连接，避免落到 COMPATIBLE 直连。可手动切换到其他组。
-  - name: 手动切换
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+  - name: "手动切换"
     type: select
     empty-fallback: REJECT
     use:
       - Airport
-  - name: 自动选择
+  - name: "自动选择"
     type: url-test
     empty-fallback: REJECT
     use:
       - Airport
     url: https://www.gstatic.com/generate_204
-    interval: 600
+    interval: 900
     timeout: 5000
-    tolerance: 80
     lazy: true
-  - name: 境外DNS
-    type: select
-    proxies:
-      - 手动切换
-      - 自动选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-      - '🇰🇷 韩国'
-      - 其他地区
-  # 没有已保存的选择时，规则下载使用订阅过滤后的首个节点，不会按测速结果切换。
-  # 若需优先香港，可在面板中将“规则下载”切到香港。保存过的选择会被恢复。
-  - name: 规则下载
-    type: select
-    proxies:
-      - 手动切换
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇸🇬 新加坡'
-      - 节点选择
-      - DIRECT
-  - name: '🇭🇰 香港'
-    type: select
+    tolerance: 80
+  - name: "故障转移"
+    type: fallback
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)🇭🇰|香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: '🇯🇵 日本'
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+  - name: "香港"
     type: select
+    proxies:
+      - "香港优选"
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)🇯🇵|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: '🇺🇸 美国'
+    filter: "(?i)🇭🇰|香港|港岛|港島|九龙|九龍|香江|(^|[^a-z])(HK|HKG|Hong[ ._-]?Kong|Kowloon)([^a-z]|$)"
+  - name: "日本"
     type: select
+    proxies:
+      - "日本优选"
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)🇺🇸|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: '🇸🇬 新加坡'
+    filter: "(?i)🇯🇵|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|北海道|(^|[^a-z])(JP|JPN|TYO|NRT|HND|KIX|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Hokkaido)([^a-z]|$)"
+  - name: "美国"
     type: select
+    proxies:
+      - "美国优选"
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)🇸🇬|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: '🇹🇼 台湾'
+    filter: "(?i)🇺🇸|美[国國]|美西|美[东東]|洛杉[矶磯]|[旧舊]金山|[纽紐][约約]|西雅[图圖]|[圣聖]何塞|芝加哥|达拉斯|達拉斯|拉斯[维維]加斯|硅谷|矽谷|(^|[^a-z])(US|USA|United[ ._-]?States|America|LAX|SFO|SJC|NYC|DFW|ORD|SEA|Los[ ._-]?Angeles|New[ ._-]?York|San[ ._-]?(Jose|Francisco|Diego)|Seattle|Chicago|Dallas|Las[ ._-]?Vegas|Miami|Ashburn|Silicon[ ._-]?Valley)([^a-z]|$)"
+  - name: "新加坡"
     type: select
+    proxies:
+      - "新加坡优选"
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)🇹🇼|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: '🇰🇷 韩国'
+    filter: "(?i)🇸🇬|新加坡|[狮獅]城|新国|新國|(^|[^a-z])(SG|SGP|SIN|Singapore)([^a-z]|$)"
+  - name: "台湾"
     type: select
+    proxies:
+      - "台湾优选"
     empty-fallback: REJECT
     use:
       - Airport
-    filter: (?i)🇰🇷|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
-    exclude-filter: (?i)流量|剩余|到期|过期|Traffic|Expire|官网|套餐|重置
-  - name: 其他地区
+    filter: "(?i)🇹🇼|[台臺][湾灣北中南]|高雄|桃[园園]|新竹|彰化|(^|[^a-z])(TW|TWN|TPE|Taiwan|Taipei|Taichung|Tainan|Kaohsiung|Taoyuan|Hsinchu)([^a-z]|$)"
+  - name: "韩国"
     type: select
+    proxies:
+      - "韩国优选"
     empty-fallback: REJECT
     use:
       - Airport
-    exclude-filter: (?i)🇭🇰|香港|Hong.?Kong|(?:^|[^a-z])HK(?:[^a-z]|$)|🇯🇵|日本|Japan|Tokyo|Osaka|(?:^|[^a-z])JP(?:[^a-z]|$)|🇺🇸|美国|United.?States|Los.?Angeles|San.?Jose|(?:^|[^a-z])USA?(?:[^a-z]|$)|🇸🇬|新加坡|Singapore|(?:^|[^a-z])SG(?:[^a-z]|$)|🇹🇼|台湾|臺灣|Taiwan|(?:^|[^a-z])TW(?:[^a-z]|$)|🇰🇷|韩国|韓國|Korea|Seoul|(?:^|[^a-z])KR(?:[^a-z]|$)
-  - name: 国际流量
+    filter: "(?i)🇰🇷|[韩韓][国國]|首[尔爾]|仁川|釜山|春川|(^|[^a-z])(KR|KOR|ICN|SEL|Korea|Seoul|Incheon|Busan|Chuncheon)([^a-z]|$)"
+  - name: "英国"
     type: select
     proxies:
-      - 节点选择
-      - 手动切换
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-      - '🇰🇷 韩国'
-      - 其他地区
-  - name: 国内流量
+      - "英国优选"
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇬🇧|英[国國]|[伦倫]敦|曼[彻徹]斯特|(^|[^a-z])(UK|GB|LON|LHR|London|Manchester|Britain|United[ ._-]?Kingdom)([^a-z]|$)"
+  - name: "德国"
     type: select
     proxies:
-      - DIRECT
-      - 节点选择
-  - name: 广告拦截
+      - "德国优选"
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇩🇪|德[国國]|法[兰蘭]克福|柏林|慕尼黑|(^|[^a-z])(DE|FRA|Germany|Frankfurt|Berlin|Munich)([^a-z]|$)"
+  - name: "欧洲其他"
     type: select
     proxies:
-      - REJECT
-      - DIRECT
-  - name: AI服务
+      - "欧洲其他优选"
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇪🇺|🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇪🇸|🇮🇹|🇵🇹|🇨🇭|🇦🇹|🇧🇪|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇸🇪|🇮🇸|🇱🇺|🇵🇱|🇨🇿|🇭🇺|🇬🇷|🇷🇴|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇧🇬|🇸🇰|🇸🇮|🇭🇷|🇷🇸|🇲🇩|🇲🇹|🇨🇾|🇦🇱|🇧🇦|🇲🇪|🇲🇰|🇧🇾|🇱🇮|🇲🇨|🇸🇲|🇦🇩|🇻🇦|🇽🇰|[欧歐]洲|英[国國]|[伦倫]敦|曼[彻徹]斯特|德[国國]|法[兰蘭]克福|柏林|慕尼黑|法[国國]|巴黎|荷[兰蘭]|阿姆斯特丹|西班牙|[马馬]德里|巴塞[罗羅]那|意大利|義大利|米[兰蘭]|[罗羅][马馬]|葡萄牙|里斯本|瑞士|[苏蘇]黎世|奥地利|奧地利|[维維]也[纳納]|比利[时時]|布[鲁魯]塞[尔爾]|丹[麦麥]|哥本哈根|芬[兰蘭]|赫[尔爾]辛基|[爱愛][尔爾][兰蘭]|都柏林|挪威|[奥奧]斯[陆陸]|瑞典|斯德哥[尔爾]摩|冰[岛島]|[卢盧]森堡|波[兰蘭]|[华華]沙|捷克|布拉格|匈牙利|布[达達]佩斯|希[腊臘]|雅典|[乌烏]克[兰蘭]|基[辅輔]|[爱愛]沙尼[亚亞]|拉[脱脫][维維][亚亞]|立陶宛|保加利[亚亞]|斯洛伐克|斯洛文尼[亚亞]|克[罗羅]地[亚亞]|塞[尔爾][维維][亚亞]|莫斯科|[圣聖]彼得堡|(^|[^a-z])(EU|UK|GB|DE|FR|NL|ES|IT|PT|CH|AT|BE|DK|FI|IE|SE|LU|PL|CZ|HU|GR|RO|UA|EE|LV|LT|BG|SK|SI|HR|RS|MD|MT|CY|AL|BA|MK|FRA|AMS|CDG|LHR|LON|MAD|ZRH|HEL|Europe|United[ ._-]?Kingdom|Great[ ._-]?Britain|Britain|England|London|Manchester|Germany|Frankfurt|Berlin|Munich|France|Paris|Netherlands|Holland|Amsterdam|Rotterdam|Spain|Madrid|Barcelona|Italy|Milan|Rome|Portugal|Lisbon|Switzerland|Zurich|Austria|Vienna|Belgium|Brussels|Denmark|Copenhagen|Finland|Helsinki|Ireland|Dublin|Norway|Oslo|Sweden|Stockholm|Iceland|Luxembourg|Poland|Warsaw|Czech(ia)?|Prague|Hungary|Budapest|Greece|Athens|Romania|Bucharest|Ukraine|Kyiv|Kiev|Estonia|Latvia|Lithuania|Bulgaria|Slovakia|Slovenia|Croatia|Serbia|Moldova|Malta|Cyprus|Albania|Bosnia|Montenegro|Macedonia|Belarus|Liechtenstein|Monaco|Andorra|Kosovo|Moscow|Saint[ ._-]?Petersburg)([^a-z]|$)"
+    exclude-filter: "(?i)🇬🇧|英[国國]|[伦倫]敦|曼[彻徹]斯特|(^|[^a-z])(UK|GB|LON|LHR|London|Manchester|Britain|United[ ._-]?Kingdom)([^a-z]|$)|🇩🇪|德[国國]|法[兰蘭]克福|柏林|慕尼黑|(^|[^a-z])(DE|FRA|Germany|Frankfurt|Berlin|Munich)([^a-z]|$)"
+  - name: "其他地区"
     type: select
     proxies:
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇯🇵 日本'
-      - 节点选择
-      - 手动切换
-  - name: YouTube
+      - "其他地区优选"
+    empty-fallback: REJECT
+    use:
+      - Airport
+    exclude-filter: "(?i)🇭🇰|香港|港岛|港島|九龙|九龍|香江|(^|[^a-z])(HK|HKG|Hong[ ._-]?Kong|Kowloon)([^a-z]|$)|🇯🇵|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|北海道|(^|[^a-z])(JP|JPN|TYO|NRT|HND|KIX|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Hokkaido)([^a-z]|$)|🇺🇸|美[国國]|美西|美[东東]|洛杉[矶磯]|[旧舊]金山|[纽紐][约約]|西雅[图圖]|[圣聖]何塞|芝加哥|达拉斯|達拉斯|拉斯[维維]加斯|硅谷|矽谷|(^|[^a-z])(US|USA|United[ ._-]?States|America|LAX|SFO|SJC|NYC|DFW|ORD|SEA|Los[ ._-]?Angeles|New[ ._-]?York|San[ ._-]?(Jose|Francisco|Diego)|Seattle|Chicago|Dallas|Las[ ._-]?Vegas|Miami|Ashburn|Silicon[ ._-]?Valley)([^a-z]|$)|🇸🇬|新加坡|[狮獅]城|新国|新國|(^|[^a-z])(SG|SGP|SIN|Singapore)([^a-z]|$)|🇹🇼|[台臺][湾灣北中南]|高雄|桃[园園]|新竹|彰化|(^|[^a-z])(TW|TWN|TPE|Taiwan|Taipei|Taichung|Tainan|Kaohsiung|Taoyuan|Hsinchu)([^a-z]|$)|🇰🇷|[韩韓][国國]|首[尔爾]|仁川|釜山|春川|(^|[^a-z])(KR|KOR|ICN|SEL|Korea|Seoul|Incheon|Busan|Chuncheon)([^a-z]|$)|🇬🇧|英[国國]|[伦倫]敦|曼[彻徹]斯特|(^|[^a-z])(UK|GB|LON|LHR|London|Manchester|Britain|United[ ._-]?Kingdom)([^a-z]|$)|🇩🇪|德[国國]|法[兰蘭]克福|柏林|慕尼黑|(^|[^a-z])(DE|FRA|Germany|Frankfurt|Berlin|Munich)([^a-z]|$)|🇪🇺|🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇪🇸|🇮🇹|🇵🇹|🇨🇭|🇦🇹|🇧🇪|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇸🇪|🇮🇸|🇱🇺|🇵🇱|🇨🇿|🇭🇺|🇬🇷|🇷🇴|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇧🇬|🇸🇰|🇸🇮|🇭🇷|🇷🇸|🇲🇩|🇲🇹|🇨🇾|🇦🇱|🇧🇦|🇲🇪|🇲🇰|🇧🇾|🇱🇮|🇲🇨|🇸🇲|🇦🇩|🇻🇦|🇽🇰|[欧歐]洲|英[国國]|[伦倫]敦|曼[彻徹]斯特|德[国國]|法[兰蘭]克福|柏林|慕尼黑|法[国國]|巴黎|荷[兰蘭]|阿姆斯特丹|西班牙|[马馬]德里|巴塞[罗羅]那|意大利|義大利|米[兰蘭]|[罗羅][马馬]|葡萄牙|里斯本|瑞士|[苏蘇]黎世|奥地利|奧地利|[维維]也[纳納]|比利[时時]|布[鲁魯]塞[尔爾]|丹[麦麥]|哥本哈根|芬[兰蘭]|赫[尔爾]辛基|[爱愛][尔爾][兰蘭]|都柏林|挪威|[奥奧]斯[陆陸]|瑞典|斯德哥[尔爾]摩|冰[岛島]|[卢盧]森堡|波[兰蘭]|[华華]沙|捷克|布拉格|匈牙利|布[达達]佩斯|希[腊臘]|雅典|[乌烏]克[兰蘭]|基[辅輔]|[爱愛]沙尼[亚亞]|拉[脱脫][维維][亚亞]|立陶宛|保加利[亚亞]|斯洛伐克|斯洛文尼[亚亞]|克[罗羅]地[亚亞]|塞[尔爾][维維][亚亞]|莫斯科|[圣聖]彼得堡|(^|[^a-z])(EU|UK|GB|DE|FR|NL|ES|IT|PT|CH|AT|BE|DK|FI|IE|SE|LU|PL|CZ|HU|GR|RO|UA|EE|LV|LT|BG|SK|SI|HR|RS|MD|MT|CY|AL|BA|MK|FRA|AMS|CDG|LHR|LON|MAD|ZRH|HEL|Europe|United[ ._-]?Kingdom|Great[ ._-]?Britain|Britain|England|London|Manchester|Germany|Frankfurt|Berlin|Munich|France|Paris|Netherlands|Holland|Amsterdam|Rotterdam|Spain|Madrid|Barcelona|Italy|Milan|Rome|Portugal|Lisbon|Switzerland|Zurich|Austria|Vienna|Belgium|Brussels|Denmark|Copenhagen|Finland|Helsinki|Ireland|Dublin|Norway|Oslo|Sweden|Stockholm|Iceland|Luxembourg|Poland|Warsaw|Czech(ia)?|Prague|Hungary|Budapest|Greece|Athens|Romania|Bucharest|Ukraine|Kyiv|Kiev|Estonia|Latvia|Lithuania|Bulgaria|Slovakia|Slovenia|Croatia|Serbia|Moldova|Malta|Cyprus|Albania|Bosnia|Montenegro|Macedonia|Belarus|Liechtenstein|Monaco|Andorra|Kosovo|Moscow|Saint[ ._-]?Petersburg)([^a-z]|$)"
+  - name: "境外DNS"
     type: select
     proxies:
-      - 节点选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-  - name: 国外媒体
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+  - name: "规则下载"
     type: select
     proxies:
-      - 节点选择
-      - 手动切换
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-      - '🇰🇷 韩国'
-      - 其他地区
-      - DIRECT
-  - name: Telegram
+      - "手动切换"
+      - "节点选择"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+  - name: "国内流量"
     type: select
     proxies:
-      - '🇸🇬 新加坡'
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - 节点选择
-  - name: Google
+      - "DIRECT"
+      - "节点选择"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+  - name: "国际流量"
     type: select
     proxies:
-      - 节点选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-  - name: Google FCM
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+  - name: "广告拦截"
     type: select
     proxies:
-      - 节点选择
-      - DIRECT
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-  - name: Microsoft
+      - "REJECT"
+      - "DIRECT"
+  - name: "漏网之鱼"
     type: select
     proxies:
-      - DIRECT
-      - 节点选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-  - name: Apple
+      - "国际流量"
+      - "节点选择"
+      - "DIRECT"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+  - name: "ChatGPT / OpenAI"
     type: select
     proxies:
-      - DIRECT
-      - 节点选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇺🇸 美国'
-      - '🇸🇬 新加坡'
-      - '🇹🇼 台湾'
-  - name: PayPal
+      - "AI 固定出口"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "REJECT"
+  - name: "Claude"
     type: select
     proxies:
-      - '🇺🇸 美国'
-      - 节点选择
-      - '🇭🇰 香港'
-      - '🇸🇬 新加坡'
-      - DIRECT
-  - name: Steam
+      - "AI 固定出口"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "REJECT"
+  - name: "Gemini"
     type: select
     proxies:
-      - DIRECT
-      - 节点选择
-      - '🇭🇰 香港'
-      - '🇯🇵 日本'
-      - '🇸🇬 新加坡'
-      - '🇺🇸 美国'
-  - name: WeChat
+      - "AI 固定出口"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "REJECT"
+  - name: "其他 AI"
     type: select
     proxies:
-      - DIRECT
-      - 节点选择
+      - "AI 固定出口"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "REJECT"
+  - name: "GitHub"
+    type: select
+    proxies:
+      - "香港"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Docker"
+    type: select
+    proxies:
+      - "香港"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Google"
+    type: select
+    proxies:
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Google FCM"
+    type: select
+    proxies:
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Telegram"
+    type: select
+    proxies:
+      - "新加坡"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "WeChat"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "YouTube"
+    type: select
+    proxies:
+      - "香港"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "国外媒体"
+    type: select
+    proxies:
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Steam"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Apple"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Microsoft"
+    type: select
+    proxies:
+      - "DIRECT"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "PayPal"
+    type: select
+    proxies:
+      - "美国"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "日本"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "香港优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇭🇰|香港|港岛|港島|九龙|九龍|香江|(^|[^a-z])(HK|HKG|Hong[ ._-]?Kong|Kowloon)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "日本优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇯🇵|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|北海道|(^|[^a-z])(JP|JPN|TYO|NRT|HND|KIX|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Hokkaido)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "美国优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇺🇸|美[国國]|美西|美[东東]|洛杉[矶磯]|[旧舊]金山|[纽紐][约約]|西雅[图圖]|[圣聖]何塞|芝加哥|达拉斯|達拉斯|拉斯[维維]加斯|硅谷|矽谷|(^|[^a-z])(US|USA|United[ ._-]?States|America|LAX|SFO|SJC|NYC|DFW|ORD|SEA|Los[ ._-]?Angeles|New[ ._-]?York|San[ ._-]?(Jose|Francisco|Diego)|Seattle|Chicago|Dallas|Las[ ._-]?Vegas|Miami|Ashburn|Silicon[ ._-]?Valley)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "新加坡优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇸🇬|新加坡|[狮獅]城|新国|新國|(^|[^a-z])(SG|SGP|SIN|Singapore)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "台湾优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇹🇼|[台臺][湾灣北中南]|高雄|桃[园園]|新竹|彰化|(^|[^a-z])(TW|TWN|TPE|Taiwan|Taipei|Taichung|Tainan|Kaohsiung|Taoyuan|Hsinchu)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "韩国优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇰🇷|[韩韓][国國]|首[尔爾]|仁川|釜山|春川|(^|[^a-z])(KR|KOR|ICN|SEL|Korea|Seoul|Incheon|Busan|Chuncheon)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "英国优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇬🇧|英[国國]|[伦倫]敦|曼[彻徹]斯特|(^|[^a-z])(UK|GB|LON|LHR|London|Manchester|Britain|United[ ._-]?Kingdom)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "德国优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇩🇪|德[国國]|法[兰蘭]克福|柏林|慕尼黑|(^|[^a-z])(DE|FRA|Germany|Frankfurt|Berlin|Munich)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "欧洲其他优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇪🇺|🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇪🇸|🇮🇹|🇵🇹|🇨🇭|🇦🇹|🇧🇪|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇸🇪|🇮🇸|🇱🇺|🇵🇱|🇨🇿|🇭🇺|🇬🇷|🇷🇴|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇧🇬|🇸🇰|🇸🇮|🇭🇷|🇷🇸|🇲🇩|🇲🇹|🇨🇾|🇦🇱|🇧🇦|🇲🇪|🇲🇰|🇧🇾|🇱🇮|🇲🇨|🇸🇲|🇦🇩|🇻🇦|🇽🇰|[欧歐]洲|英[国國]|[伦倫]敦|曼[彻徹]斯特|德[国國]|法[兰蘭]克福|柏林|慕尼黑|法[国國]|巴黎|荷[兰蘭]|阿姆斯特丹|西班牙|[马馬]德里|巴塞[罗羅]那|意大利|義大利|米[兰蘭]|[罗羅][马馬]|葡萄牙|里斯本|瑞士|[苏蘇]黎世|奥地利|奧地利|[维維]也[纳納]|比利[时時]|布[鲁魯]塞[尔爾]|丹[麦麥]|哥本哈根|芬[兰蘭]|赫[尔爾]辛基|[爱愛][尔爾][兰蘭]|都柏林|挪威|[奥奧]斯[陆陸]|瑞典|斯德哥[尔爾]摩|冰[岛島]|[卢盧]森堡|波[兰蘭]|[华華]沙|捷克|布拉格|匈牙利|布[达達]佩斯|希[腊臘]|雅典|[乌烏]克[兰蘭]|基[辅輔]|[爱愛]沙尼[亚亞]|拉[脱脫][维維][亚亞]|立陶宛|保加利[亚亞]|斯洛伐克|斯洛文尼[亚亞]|克[罗羅]地[亚亞]|塞[尔爾][维維][亚亞]|莫斯科|[圣聖]彼得堡|(^|[^a-z])(EU|UK|GB|DE|FR|NL|ES|IT|PT|CH|AT|BE|DK|FI|IE|SE|LU|PL|CZ|HU|GR|RO|UA|EE|LV|LT|BG|SK|SI|HR|RS|MD|MT|CY|AL|BA|MK|FRA|AMS|CDG|LHR|LON|MAD|ZRH|HEL|Europe|United[ ._-]?Kingdom|Great[ ._-]?Britain|Britain|England|London|Manchester|Germany|Frankfurt|Berlin|Munich|France|Paris|Netherlands|Holland|Amsterdam|Rotterdam|Spain|Madrid|Barcelona|Italy|Milan|Rome|Portugal|Lisbon|Switzerland|Zurich|Austria|Vienna|Belgium|Brussels|Denmark|Copenhagen|Finland|Helsinki|Ireland|Dublin|Norway|Oslo|Sweden|Stockholm|Iceland|Luxembourg|Poland|Warsaw|Czech(ia)?|Prague|Hungary|Budapest|Greece|Athens|Romania|Bucharest|Ukraine|Kyiv|Kiev|Estonia|Latvia|Lithuania|Bulgaria|Slovakia|Slovenia|Croatia|Serbia|Moldova|Malta|Cyprus|Albania|Bosnia|Montenegro|Macedonia|Belarus|Liechtenstein|Monaco|Andorra|Kosovo|Moscow|Saint[ ._-]?Petersburg)([^a-z]|$)"
+    exclude-filter: "(?i)🇬🇧|英[国國]|[伦倫]敦|曼[彻徹]斯特|(^|[^a-z])(UK|GB|LON|LHR|London|Manchester|Britain|United[ ._-]?Kingdom)([^a-z]|$)|🇩🇪|德[国國]|法[兰蘭]克福|柏林|慕尼黑|(^|[^a-z])(DE|FRA|Germany|Frankfurt|Berlin|Munich)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "其他地区优选"
+    type: url-test
+    empty-fallback: REJECT
+    use:
+      - Airport
+    exclude-filter: "(?i)🇭🇰|香港|港岛|港島|九龙|九龍|香江|(^|[^a-z])(HK|HKG|Hong[ ._-]?Kong|Kowloon)([^a-z]|$)|🇯🇵|日本|东京|東京|大阪|名古屋|福冈|福岡|横滨|橫濱|埼玉|北海道|(^|[^a-z])(JP|JPN|TYO|NRT|HND|KIX|Japan|Tokyo|Osaka|Nagoya|Fukuoka|Yokohama|Saitama|Hokkaido)([^a-z]|$)|🇺🇸|美[国國]|美西|美[东東]|洛杉[矶磯]|[旧舊]金山|[纽紐][约約]|西雅[图圖]|[圣聖]何塞|芝加哥|达拉斯|達拉斯|拉斯[维維]加斯|硅谷|矽谷|(^|[^a-z])(US|USA|United[ ._-]?States|America|LAX|SFO|SJC|NYC|DFW|ORD|SEA|Los[ ._-]?Angeles|New[ ._-]?York|San[ ._-]?(Jose|Francisco|Diego)|Seattle|Chicago|Dallas|Las[ ._-]?Vegas|Miami|Ashburn|Silicon[ ._-]?Valley)([^a-z]|$)|🇸🇬|新加坡|[狮獅]城|新国|新國|(^|[^a-z])(SG|SGP|SIN|Singapore)([^a-z]|$)|🇹🇼|[台臺][湾灣北中南]|高雄|桃[园園]|新竹|彰化|(^|[^a-z])(TW|TWN|TPE|Taiwan|Taipei|Taichung|Tainan|Kaohsiung|Taoyuan|Hsinchu)([^a-z]|$)|🇰🇷|[韩韓][国國]|首[尔爾]|仁川|釜山|春川|(^|[^a-z])(KR|KOR|ICN|SEL|Korea|Seoul|Incheon|Busan|Chuncheon)([^a-z]|$)|🇬🇧|英[国國]|[伦倫]敦|曼[彻徹]斯特|(^|[^a-z])(UK|GB|LON|LHR|London|Manchester|Britain|United[ ._-]?Kingdom)([^a-z]|$)|🇩🇪|德[国國]|法[兰蘭]克福|柏林|慕尼黑|(^|[^a-z])(DE|FRA|Germany|Frankfurt|Berlin|Munich)([^a-z]|$)|🇪🇺|🇬🇧|🇩🇪|🇫🇷|🇳🇱|🇪🇸|🇮🇹|🇵🇹|🇨🇭|🇦🇹|🇧🇪|🇩🇰|🇫🇮|🇮🇪|🇳🇴|🇸🇪|🇮🇸|🇱🇺|🇵🇱|🇨🇿|🇭🇺|🇬🇷|🇷🇴|🇺🇦|🇪🇪|🇱🇻|🇱🇹|🇧🇬|🇸🇰|🇸🇮|🇭🇷|🇷🇸|🇲🇩|🇲🇹|🇨🇾|🇦🇱|🇧🇦|🇲🇪|🇲🇰|🇧🇾|🇱🇮|🇲🇨|🇸🇲|🇦🇩|🇻🇦|🇽🇰|[欧歐]洲|英[国國]|[伦倫]敦|曼[彻徹]斯特|德[国國]|法[兰蘭]克福|柏林|慕尼黑|法[国國]|巴黎|荷[兰蘭]|阿姆斯特丹|西班牙|[马馬]德里|巴塞[罗羅]那|意大利|義大利|米[兰蘭]|[罗羅][马馬]|葡萄牙|里斯本|瑞士|[苏蘇]黎世|奥地利|奧地利|[维維]也[纳納]|比利[时時]|布[鲁魯]塞[尔爾]|丹[麦麥]|哥本哈根|芬[兰蘭]|赫[尔爾]辛基|[爱愛][尔爾][兰蘭]|都柏林|挪威|[奥奧]斯[陆陸]|瑞典|斯德哥[尔爾]摩|冰[岛島]|[卢盧]森堡|波[兰蘭]|[华華]沙|捷克|布拉格|匈牙利|布[达達]佩斯|希[腊臘]|雅典|[乌烏]克[兰蘭]|基[辅輔]|[爱愛]沙尼[亚亞]|拉[脱脫][维維][亚亞]|立陶宛|保加利[亚亞]|斯洛伐克|斯洛文尼[亚亞]|克[罗羅]地[亚亞]|塞[尔爾][维維][亚亞]|莫斯科|[圣聖]彼得堡|(^|[^a-z])(EU|UK|GB|DE|FR|NL|ES|IT|PT|CH|AT|BE|DK|FI|IE|SE|LU|PL|CZ|HU|GR|RO|UA|EE|LV|LT|BG|SK|SI|HR|RS|MD|MT|CY|AL|BA|MK|FRA|AMS|CDG|LHR|LON|MAD|ZRH|HEL|Europe|United[ ._-]?Kingdom|Great[ ._-]?Britain|Britain|England|London|Manchester|Germany|Frankfurt|Berlin|Munich|France|Paris|Netherlands|Holland|Amsterdam|Rotterdam|Spain|Madrid|Barcelona|Italy|Milan|Rome|Portugal|Lisbon|Switzerland|Zurich|Austria|Vienna|Belgium|Brussels|Denmark|Copenhagen|Finland|Helsinki|Ireland|Dublin|Norway|Oslo|Sweden|Stockholm|Iceland|Luxembourg|Poland|Warsaw|Czech(ia)?|Prague|Hungary|Budapest|Greece|Athens|Romania|Bucharest|Ukraine|Kyiv|Kiev|Estonia|Latvia|Lithuania|Bulgaria|Slovakia|Slovenia|Croatia|Serbia|Moldova|Malta|Cyprus|Albania|Bosnia|Montenegro|Macedonia|Belarus|Liechtenstein|Monaco|Andorra|Kosovo|Moscow|Saint[ ._-]?Petersburg)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+    tolerance: 80
+  - name: "AI 同区备用"
+    type: fallback
+    empty-fallback: REJECT
+    use:
+      - Airport
+    filter: "(?i)🇺🇸|美[国國]|美西|美[东東]|洛杉[矶磯]|[旧舊]金山|[纽紐][约約]|西雅[图圖]|[圣聖]何塞|芝加哥|达拉斯|達拉斯|拉斯[维維]加斯|硅谷|矽谷|(^|[^a-z])(US|USA|United[ ._-]?States|America|LAX|SFO|SJC|NYC|DFW|ORD|SEA|Los[ ._-]?Angeles|New[ ._-]?York|San[ ._-]?(Jose|Francisco|Diego)|Seattle|Chicago|Dallas|Las[ ._-]?Vegas|Miami|Ashburn|Silicon[ ._-]?Valley)([^a-z]|$)"
+    url: https://www.gstatic.com/generate_204
+    interval: 900
+    timeout: 5000
+    lazy: true
+  - name: "AI 固定出口"
+    type: select
+    proxies:
+      - "AI 同区备用"
+      - "REJECT"
+      - "美国"
+  - name: "软件仓库"
+    type: select
+    proxies:
+      - "香港"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "日本"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
+  - name: "Discord"
+    type: select
+    proxies:
+      - "日本"
+      - "节点选择"
+      - "手动切换"
+      - "自动选择"
+      - "故障转移"
+      - "香港"
+      - "美国"
+      - "新加坡"
+      - "台湾"
+      - "韩国"
+      - "英国"
+      - "德国"
+      - "欧洲其他"
+      - "其他地区"
+      - "DIRECT"
+      - "AI 固定出口"
+      - "REJECT"
 
 rule-providers:
   AdBlock:
@@ -477,24 +955,144 @@ rule-providers:
     proxy: 规则下载
 
 rules:
-  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
-  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
-  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
-  # respect-rules 开启时，让这两个 DoH 主机在规则集尚未加载时也能匹配直连。
+  - DOMAIN,localhost,DIRECT
   - DOMAIN,dns.alidns.com,DIRECT
   - DOMAIN,doh.pub,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,home.arpa,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
   - RULE-SET,AdBlock,广告拦截,no-resolve
-  - DOMAIN-SUFFIX,claude.ai,AI服务
-  - DOMAIN-SUFFIX,anthropic.com,AI服务
-  - DOMAIN-SUFFIX,perplexity.ai,AI服务
-  - DOMAIN,gemini.google.com,AI服务
-  - DOMAIN,aistudio.google.com,AI服务
-  - DOMAIN,generativelanguage.googleapis.com,AI服务
-  # 业务规则先按域名或已有 IP 匹配，避免刚开始分流就为每个域名查 IP。
-  # 上游 OpenAI 还含 stripe.com、sentry.io 等共享域名。需要例外时，在 AI 规则之前添加。
-  - RULE-SET,AI,AI服务,no-resolve
+  - DOMAIN-SUFFIX,perplexity.ai,其他 AI
+  - DOMAIN-SUFFIX,pplx.ai,其他 AI
+  - DOMAIN-SUFFIX,grok.com,其他 AI
+  - DOMAIN-SUFFIX,x.ai,其他 AI
+  - DOMAIN-SUFFIX,copilot.microsoft.com,其他 AI
+  - DOMAIN-SUFFIX,copilot.cloud.microsoft,其他 AI
+  - DOMAIN-SUFFIX,copilot.bing.com,其他 AI
+  - DOMAIN-SUFFIX,githubcopilot.com,其他 AI
+  - DOMAIN-SUFFIX,copilot-proxy.githubusercontent.com,其他 AI
+  - DOMAIN-SUFFIX,npmjs.org,软件仓库
+  - DOMAIN-SUFFIX,npmjs.com,软件仓库
+  - DOMAIN-SUFFIX,pypi.org,软件仓库
+  - DOMAIN-SUFFIX,pythonhosted.org,软件仓库
+  - DOMAIN-SUFFIX,brew.sh,软件仓库
+  - DOMAIN-SUFFIX,rubygems.org,软件仓库
+  - DOMAIN-SUFFIX,crates.io,软件仓库
+  - DOMAIN-SUFFIX,onedrive.live.com,国内流量
+  - DOMAIN-SUFFIX,onedrive.com,国内流量
+  - DOMAIN-SUFFIX,1drv.com,国内流量
+  - DOMAIN-SUFFIX,1drv.ms,国内流量
+  - DOMAIN-SUFFIX,cloudflare.com,国际流量
+  - DOMAIN-SUFFIX,cloudflarestatus.com,国际流量
+  - DOMAIN-SUFFIX,disneyplus.com,国外媒体
+  - DOMAIN-SUFFIX,disney-plus.net,国外媒体
+  - DOMAIN-SUFFIX,dssott.com,国外媒体
+  - DOMAIN-SUFFIX,bamgrid.com,国外媒体
+  - DOMAIN-SUFFIX,max.com,国外媒体
+  - DOMAIN-SUFFIX,hbomax.com,国外媒体
+  - DOMAIN-SUFFIX,instagram.com,国际流量
+  - DOMAIN-SUFFIX,cdninstagram.com,国际流量
+  - DOMAIN-SUFFIX,whatsapp.com,国际流量
+  - DOMAIN-SUFFIX,whatsapp.net,国际流量
+  - DOMAIN-SUFFIX,discord.com,Discord
+  - DOMAIN-SUFFIX,discord.gg,Discord
+  - DOMAIN-SUFFIX,discordapp.com,Discord
+  - DOMAIN-SUFFIX,discordapp.net,Discord
+  - DOMAIN-SUFFIX,epicgames.com,国际流量
+  - DOMAIN-SUFFIX,gog.com,国际流量
+  - DOMAIN-SUFFIX,riotgames.com,国际流量
+  - DOMAIN-SUFFIX,battle.net,国际流量
+  - DOMAIN-SUFFIX,docker.com,Docker
+  - DOMAIN-SUFFIX,docker.io,Docker
+  - DOMAIN-SUFFIX,dhi.io,Docker
+  - DOMAIN-SUFFIX,ghcr.io,Docker
+  - DOMAIN-SUFFIX,quay.io,Docker
+  - DOMAIN-SUFFIX,gcr.io,Docker
+  - DOMAIN-SUFFIX,registry.k8s.io,Docker
+  - DOMAIN-SUFFIX,mcr.microsoft.com,Docker
+  - DOMAIN-SUFFIX,public.ecr.aws,Docker
+  - DOMAIN-SUFFIX,azurecr.io,Docker
+  - DOMAIN,docker.pkg.github.com,Docker
+  - DOMAIN,pkg-containers.githubusercontent.com,Docker
+  - DOMAIN,docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com,Docker
+  - DOMAIN-SUFFIX,us-docker.pkg.dev,Docker
+  - DOMAIN-SUFFIX,asia-docker.pkg.dev,Docker
+  - DOMAIN-SUFFIX,europe-docker.pkg.dev,Docker
+  - DOMAIN-SUFFIX,github.com,GitHub
+  - DOMAIN-SUFFIX,githubusercontent.com,GitHub
+  - DOMAIN-SUFFIX,githubassets.com,GitHub
+  - DOMAIN-SUFFIX,github.io,GitHub
+  - DOMAIN-SUFFIX,githubapp.com,GitHub
+  - DOMAIN-SUFFIX,github.dev,GitHub
+  - DOMAIN-SUFFIX,github.blog,GitHub
+  - DOMAIN-SUFFIX,githubstatus.com,GitHub
+  - DOMAIN-SUFFIX,git.io,GitHub
+  - DOMAIN-SUFFIX,openai.com,ChatGPT / OpenAI
+  - DOMAIN-SUFFIX,chatgpt.com,ChatGPT / OpenAI
+  - DOMAIN-SUFFIX,oaistatic.com,ChatGPT / OpenAI
+  - DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT / OpenAI
+  - DOMAIN-SUFFIX,oaistatsig.com,ChatGPT / OpenAI
+  - DOMAIN-SUFFIX,chatgpt.livekit.cloud,ChatGPT / OpenAI
+  - DOMAIN,cdn.openaimerge.com,ChatGPT / OpenAI
+  - DOMAIN,chat.openai.com.cdn.cloudflare.net,ChatGPT / OpenAI
+  - DOMAIN,openai-api.arkoselabs.com,ChatGPT / OpenAI
+  - DOMAIN-SUFFIX,anthropic.com,Claude
+  - DOMAIN-SUFFIX,claude.ai,Claude
+  - DOMAIN-SUFFIX,claude.com,Claude
+  - DOMAIN-SUFFIX,claudeusercontent.com,Claude
+  - DOMAIN-SUFFIX,claude.site,Claude
+  - DOMAIN-SUFFIX,gemini.google.com,Gemini
+  - DOMAIN-SUFFIX,aistudio.google.com,Gemini
+  - DOMAIN-SUFFIX,ai.google.dev,Gemini
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
+  - DOMAIN-SUFFIX,generativelanguage.mtls.googleapis.com,Gemini
+  - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,Gemini
+  - DOMAIN-SUFFIX,mistral.ai,其他 AI
+  - DOMAIN,copilot.bing.com,其他 AI
+  - DOMAIN-SUFFIX,apple-relay.apple.com,其他 AI
+  - DOMAIN-SUFFIX,apple-relay.cloudflare.com,其他 AI
+  - DOMAIN-SUFFIX,apple-relay.akamaized.net,其他 AI
+  - DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,其他 AI
+  - DOMAIN-SUFFIX,x.com,国际流量
+  - DOMAIN-SUFFIX,twitter.com,国际流量
+  - DOMAIN-SUFFIX,twimg.com,国际流量
+  - DOMAIN-SUFFIX,t.co,国际流量
+  - DOMAIN-SUFFIX,tweetdeck.com,国际流量
+  - DOMAIN,fcm.googleapis.com,Google FCM
+  - DOMAIN,fcmregistrations.googleapis.com,Google FCM
+  - DOMAIN,fcmconnection.googleapis.com,Google FCM
+  - DOMAIN,iid.googleapis.com,Google FCM
+  - DOMAIN,mtalk.google.com,Google FCM
+  - DOMAIN,mtalk4.google.com,Google FCM
+  - DOMAIN-SUFFIX,youtube.com,YouTube
+  - DOMAIN-SUFFIX,youtube-nocookie.com,YouTube
+  - DOMAIN-SUFFIX,youtu.be,YouTube
+  - DOMAIN-SUFFIX,ytimg.com,YouTube
+  - DOMAIN-SUFFIX,googlevideo.com,YouTube
+  - DOMAIN-SUFFIX,youtube.googleapis.com,YouTube
+  - DOMAIN-SUFFIX,youtubei.googleapis.com,YouTube
+  - DOMAIN-SUFFIX,spotify.com,国外媒体
+  - DOMAIN-SUFFIX,scdn.co,国外媒体
+  - DOMAIN-SUFFIX,spotifycdn.com,国外媒体
+  - DOMAIN-SUFFIX,spotifycdn.net,国外媒体
+  - DOMAIN-SUFFIX,pscdn.co,国外媒体
+  - DOMAIN-SUFFIX,spoti.fi,国外媒体
+  - DOMAIN-SUFFIX,wechat.com,WeChat
+  - DOMAIN-SUFFIX,wechatapp.com,WeChat
+  - DOMAIN-SUFFIX,weixin.qq.com,WeChat
+  - DOMAIN-SUFFIX,wx.qq.com,WeChat
+  - DOMAIN-SUFFIX,weixinbridge.com,WeChat
+  - DOMAIN-SUFFIX,wechatpay.com,WeChat
+  - RULE-SET,AI,ChatGPT / OpenAI,no-resolve
   - RULE-SET,YouTube,YouTube,no-resolve
   - RULE-SET,Netflix,国外媒体,no-resolve
   - RULE-SET,Disney,国外媒体
@@ -510,12 +1108,8 @@ rules:
   - RULE-SET,PayPal,PayPal
   - RULE-SET,Steam,Steam,no-resolve
   - RULE-SET,TikTok,国际流量
-  - DOMAIN-SUFFIX,wechat.com,WeChat
-  - DOMAIN-SUFFIX,weixin.qq.com,WeChat
-  # 先按国内规则或已有的国内 IP 分流。已知海外域名随后匹配，不触发 DNS 查询。
   - RULE-SET,CN,国内流量,no-resolve
   - RULE-SET,CN_IP,国内流量,no-resolve
   - RULE-SET,Proxy,国际流量,no-resolve
-  # 未命中的域名才在此处查询 IP。两次引用共用同一个规则文件。
   - RULE-SET,CN_IP,国内流量
-  - MATCH,国际流量
+  - MATCH,漏网之鱼
